@@ -99,8 +99,8 @@ export function CalendarPage() {
       {!isDemo && live.status === 'error' ? (
         <EmptyState title="Couldn’t load calendar" description={live.error} />
       ) : (
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(340px,430px)] lg:items-start">
-          <section className="panel rounded-[var(--radius-2xl)] p-4">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(340px,430px)] lg:items-start">
+          <section className="panel min-w-0 overflow-hidden rounded-[var(--radius-2xl)] p-4">
             {cal.view === 'month' ? (
               <>
                 <CalendarMonthHeader

@@ -29,7 +29,7 @@ export function CalendarAgenda({
   onSearch,
 }: CalendarAgendaProps) {
   return (
-    <section className="space-y-3">
+    <section className="min-w-0 space-y-3">
       <div className="flex items-end justify-between gap-3">
         <div>
           <h2 className="font-display text-base font-semibold tracking-tight">
