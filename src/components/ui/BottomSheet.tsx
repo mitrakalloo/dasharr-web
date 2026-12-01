@@ -1,5 +1,6 @@
 import { AnimatePresence, motion, type PanInfo, useDragControls, useReducedMotion } from 'motion/react'
 import { useEffect } from 'react'
+import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 
 import { IconButton } from '@/components/ui/IconButton'
@@ -68,12 +69,14 @@ export function BottomSheet({
         ? { initial: { opacity: 0, y: 18, scale: 0.97 }, animate: { opacity: 1, y: 0, scale: 1 }, exit: { opacity: 0, y: 12, scale: 0.97 } }
         : { initial: { y: '100%' }, animate: { y: 0 }, exit: { y: '100%' } }
 
-  return (
+  if (typeof document === 'undefined') return null
+
+  return createPortal(
     <AnimatePresence>
       {open ? (
         <div
           className={cn(
-            'fixed inset-0 z-50 flex justify-center',
+            'fixed inset-0 z-[80] flex justify-center',
             asDrawer ? 'items-stretch justify-end' : 'items-end md:items-center md:p-4',
           )}
         >
@@ -140,6 +143,7 @@ export function BottomSheet({
           </motion.div>
         </div>
       ) : null}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   )
 }

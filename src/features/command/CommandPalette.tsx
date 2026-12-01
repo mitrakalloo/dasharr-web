@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { Command } from 'cmdk'
@@ -323,10 +324,12 @@ export function CommandPalette({
 
   const groups: PaletteGroup[] = ['Library', 'Actions', 'Desks', 'Navigate', 'Services']
 
-  return (
+  if (typeof document === 'undefined') return null
+
+  return createPortal(
     <AnimatePresence>
       {open ? (
-        <div className="fixed inset-0 z-[60] flex items-start justify-center px-4 pt-[max(10dvh,calc(1rem+env(safe-area-inset-top,0px)))] sm:pt-[14dvh]">
+        <div className="fixed inset-0 z-[85] flex items-start justify-center px-4 pt-[max(10dvh,calc(1rem+env(safe-area-inset-top,0px)))] sm:pt-[14dvh]">
           <motion.button
             type="button"
             aria-label="Dismiss"
@@ -414,6 +417,7 @@ export function CommandPalette({
           </motion.div>
         </div>
       ) : null}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   )
 }

@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { createPortal } from 'react-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { Keyboard, X } from 'lucide-react'
 
@@ -29,14 +30,16 @@ export function ShortcutsModal({ open, onClose }: ShortcutsModalProps) {
     return () => window.removeEventListener('keydown', onKey)
   }, [open, onClose])
 
-  return (
+  if (typeof document === 'undefined') return null
+
+  return createPortal(
     <AnimatePresence>
       {open ? (
         <div
           role="dialog"
           aria-modal="true"
           aria-label="Keyboard shortcuts"
-          className="fixed inset-0 z-[70] flex items-center justify-center p-4"
+          className="fixed inset-0 z-[90] flex items-center justify-center p-4"
         >
           <motion.button
             type="button"
@@ -136,6 +139,7 @@ export function ShortcutsModal({ open, onClose }: ShortcutsModalProps) {
           </motion.div>
         </div>
       ) : null}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   )
 }
