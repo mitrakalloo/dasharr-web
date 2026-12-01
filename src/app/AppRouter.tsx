@@ -34,6 +34,7 @@ export function AppRouter() {
           <Route path="discover" element={<DiscoverBrowsePage />} />
           <Route path="manual-import" element={<ManualImportPage />} />
           <Route path="service/:id" element={<ServiceHubPage />} />
+          <Route path="services" element={<MorePage />} />
           <Route path="more" element={<MorePage />} />
           <Route path="requests" element={<SeerrRequestsPage />} />
           <Route path="indexers" element={<ProwlarrBrowsePage />} />

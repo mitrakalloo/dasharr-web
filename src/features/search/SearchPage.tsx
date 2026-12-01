@@ -40,12 +40,12 @@ export function SearchPage() {
   return (
     <div className="page-pad space-y-5">
       <PageHeader
-        title="Find"
+        title="Search"
         description={
           s.isDemo
-            ? 'Search demo catalog or connect services in Settings'
+            ? 'Unified library & request search · demo'
             : s.has('seerr')
-              ? 'Discover shelves + multi-service search'
+              ? 'Local Radarr/Sonarr libraries + Seerr requests'
               : 'Library browse and *arr lookup'
         }
         actions={

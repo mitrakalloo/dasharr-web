@@ -67,6 +67,7 @@ export function useOverviewSections() {
     showStorage,
     showSeerr,
     showWatching,
+    queueItems: queue.items,
     queuePreview,
     upcoming,
     calendarStatus: calendar.status,

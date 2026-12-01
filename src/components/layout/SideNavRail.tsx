@@ -82,7 +82,11 @@ export function SideNavRail({
       ? location.pathname === to
       : location.pathname === to || location.pathname.startsWith(`${to}/`)
     const badge =
-      label === 'Queue' ? queueBadge : label === 'Requests' ? requestsBadge : 0
+      label === 'Activity' || label === 'Queue'
+        ? queueBadge
+        : label === 'Requests'
+          ? requestsBadge
+          : 0
 
     return (
       <NavLink

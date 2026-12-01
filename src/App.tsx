@@ -38,9 +38,9 @@ function PrefsEffects({ onResolvedTheme }: { onResolvedTheme: (theme: 'dark' | '
       )
       if (experience.themePreference === 'system') {
         if (lightMeta) lightMeta.content = '#f4f6fa'
-        if (darkMeta) darkMeta.content = '#06080d'
+        if (darkMeta) darkMeta.content = '#0b0e14'
       } else {
-        const color = light ? '#f4f6fa' : '#06080d'
+        const color = light ? '#f4f6fa' : '#0b0e14'
         if (lightMeta) lightMeta.content = color
         if (darkMeta) darkMeta.content = color
       }

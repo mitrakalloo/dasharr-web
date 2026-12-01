@@ -12,13 +12,27 @@ export {
   mapTransmissionTorrent,
 } from '@/features/queue/queue.clientMappers'
 
+function arrPoster(
+  images: Array<{ coverType: string; remoteUrl?: string; url?: string }> | undefined,
+  baseUrl?: string,
+): string {
+  const poster = images?.find((img) => img.coverType === 'poster')
+  const url = poster?.remoteUrl ?? poster?.url
+  if (!url) return ''
+  if (url.startsWith('http')) return url
+  if (!baseUrl) return ''
+  return `${baseUrl.replace(/\/+$/, '')}${url.startsWith('/') ? url : `/${url}`}`
+}
+
 export function mapArrQueueItem(
   item: ArrQueueItem,
   kind: 'sonarr' | 'radarr' | 'lidarr',
   serviceId: string,
+  baseUrl?: string,
 ): DemoQueueItem {
   const done = item.size > 0 ? ((item.size - item.sizeleft) / item.size) * 100 : 0
   const state = (item.trackedDownloadState ?? item.status).toLowerCase()
+  const trackedStatus = (item.trackedDownloadStatus ?? '').toLowerCase()
   const titleId =
     kind === 'sonarr' && item.seriesId
       ? liveTitleId('sonarr', item.seriesId)
@@ -28,12 +42,44 @@ export function mapArrQueueItem(
           ? liveTitleId('lidarr', item.albumId)
           : undefined
 
+  const ep = item.episode
+  const epCode =
+    ep && typeof ep.seasonNumber === 'number' && typeof ep.episodeNumber === 'number'
+      ? `S${String(ep.seasonNumber).padStart(2, '0')}E${String(ep.episodeNumber).padStart(2, '0')}`
+      : undefined
+  const displayTitle =
+    (kind === 'sonarr' && item.series?.title) ||
+    (kind === 'radarr' && item.movie?.title) ||
+    item.title
+  const subtitle =
+    kind === 'sonarr' && epCode
+      ? `${epCode}${ep?.title ? ` · ${ep.title}` : ''}`
+      : kind === 'radarr' && item.movie?.year
+        ? `${item.movie.year} · ${item.protocol ?? 'Movie'}`
+        : item.protocol ?? kind
+  const poster =
+    kind === 'sonarr'
+      ? arrPoster(item.series?.images, baseUrl)
+      : kind === 'radarr'
+        ? arrPoster(item.movie?.images, baseUrl)
+        : ''
+
+  const statusDetail =
+    item.errorMessage ||
+    item.statusMessages?.flatMap((entry) => entry.messages ?? (entry.title ? [entry.title] : []))[0]
+  const hasImportIssue =
+    trackedStatus === 'warning' ||
+    trackedStatus === 'error' ||
+    state.includes('importpending') ||
+    state.includes('importblocked') ||
+    state.includes('failed')
+
   return {
     id: `${kind}-queue-${item.id}`,
     titleId,
-    title: item.title,
-    subtitle: item.protocol ?? kind,
-    quality: item.protocol ?? 'Download',
+    title: displayTitle,
+    subtitle,
+    quality: item.quality?.quality?.name ?? item.protocol ?? 'Download',
     progress: Math.max(0, Math.min(100, Math.round(done))),
     eta: item.timeleft ?? '—',
     speed: '—',
@@ -44,9 +90,21 @@ export function mapArrQueueItem(
         ? 'downloading'
         : 'queued',
     service: kind,
-    poster: '',
+    arrService: kind,
+    arrServiceId: serviceId,
+    arrQueueId: String(item.id),
+    clientName: item.downloadClient,
+    indexerName: item.indexer,
+    downloadHash: item.downloadId?.toLowerCase(),
+    poster,
     overview: item.title,
-    indexers: [],
+    indexers: item.indexer
+      ? [{ name: item.indexer, seeders: 0, size: formatBytes(item.size), score: 0 }]
+      : [],
+    warningKind: hasImportIssue ? (trackedStatus === 'error' ? 'error' : 'import') : undefined,
+    warningMessage: hasImportIssue
+      ? statusDetail || 'Needs manual import or intervention'
+      : undefined,
     clientServiceId: serviceId,
     clientItemId: String(item.id),
     canPause: false,

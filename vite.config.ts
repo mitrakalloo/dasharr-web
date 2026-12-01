@@ -15,8 +15,8 @@ export default defineConfig({
         name: 'Dasharr Web',
         short_name: 'Dasharr',
         description: 'Mobile companion for your *arr stack',
-        theme_color: '#06080d',
-        background_color: '#06080d',
+        theme_color: '#0b0e14',
+        background_color: '#0b0e14',
         display: 'standalone',
         start_url: '/',
         icons: [

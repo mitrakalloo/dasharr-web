@@ -87,7 +87,8 @@ export function QueuePage() {
   const activeDownloads = counts.downloading ?? 0
   const canBlockConfirm = Boolean(
     confirmRemove &&
-      (confirmRemove.service === 'sonarr' ||
+      (confirmRemove.arrService ||
+        confirmRemove.service === 'sonarr' ||
         confirmRemove.service === 'radarr' ||
         confirmRemove.service === 'lidarr'),
   )
@@ -95,10 +96,10 @@ export function QueuePage() {
   return (
     <div className="page-pad space-y-5">
       <PageHeader
-        title="Queue"
-        description={`${q.source.length} item${q.source.length === 1 ? '' : 's'}${
+        title="Activity"
+        description={`Unified pipeline · ${q.source.length} item${q.source.length === 1 ? '' : 's'}${
           q.live.updatedAt
-            ? ` · updated ${new Date(q.live.updatedAt).toLocaleTimeString()}`
+            ? ` · ${new Date(q.live.updatedAt).toLocaleTimeString()}`
             : ''
         }`}
         actions={
@@ -285,6 +286,9 @@ export function QueuePage() {
           q.selected?.canPause
             ? () => void q.live.pauseOrResume(q.selected!, q.selected!.status === 'paused')
             : undefined
+        }
+        onRetry={
+          q.selected?.canRetry ? () => void q.live.retryItem(q.selected!) : undefined
         }
         onRemove={
           q.selected?.canRemove

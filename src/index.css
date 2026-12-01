@@ -9,64 +9,64 @@
 }
 
 :root {
-  /* Signal Desk — obsidian command surface (Dark default) */
-  --color-background: #06080d;
+  /* Obsidian media-command palette (Dark default) */
+  --color-background: #0b0e14;
   --color-foreground: #f1f5f9;
-  --color-card: #0c1018;
-  --color-card-elevated: #121824;
-  --color-muted: #111722;
+  --color-card: #12161f;
+  --color-card-elevated: #181e2b;
+  --color-muted: #141924;
   --color-muted-foreground: #94a3b8;
   --color-placeholder: #64748b;
-  --color-border: rgba(148, 163, 184, 0.14);
-  --color-border-strong: rgba(148, 163, 184, 0.26);
-  --color-hairline: rgba(241, 245, 249, 0.075);
+  --color-border: rgba(255, 255, 255, 0.08);
+  --color-border-strong: rgba(255, 255, 255, 0.16);
+  --color-hairline: rgba(255, 255, 255, 0.075);
 
   /* Interactive surface overlays (theme-safe replacements for bg-white/5) */
-  --color-hover: rgba(241, 245, 249, 0.055);
-  --color-active: rgba(241, 245, 249, 0.095);
-  --color-surface-subtle: rgba(241, 245, 249, 0.035);
-  --color-track: rgba(241, 245, 249, 0.09);
-  --color-handle: rgba(241, 245, 249, 0.22);
-  --color-kbd-bg: rgba(0, 0, 0, 0.3);
+  --color-hover: rgba(255, 255, 255, 0.055);
+  --color-active: rgba(255, 255, 255, 0.095);
+  --color-surface-subtle: rgba(255, 255, 255, 0.035);
+  --color-track: rgba(255, 255, 255, 0.09);
+  --color-handle: rgba(255, 255, 255, 0.22);
+  --color-kbd-bg: rgba(0, 0, 0, 0.34);
 
   /* Brand & semantic accents */
-  --color-primary: #5b9dff;
-  --color-on-primary: #ffffff;
-  --color-primary-container: rgba(91, 157, 255, 0.18);
-  --color-on-primary-container: #dbeafe;
-  --color-primary-muted: rgba(91, 157, 255, 0.14);
-  --color-secondary: #93c5fd;
-  --color-accent: #f5b942;
+  --color-primary: #38bdf8;
+  --color-on-primary: #06131c;
+  --color-primary-container: rgba(56, 189, 248, 0.16);
+  --color-on-primary-container: #e0f2fe;
+  --color-primary-muted: rgba(56, 189, 248, 0.13);
+  --color-secondary: #a855f7;
+  --color-accent: #f59e0b;
   --color-on-accent: #1a1203;
 
-  --color-success: #34d399;
-  --color-success-muted: rgba(52, 211, 153, 0.14);
-  --color-warning: #fbbf24;
-  --color-warning-muted: rgba(251, 191, 36, 0.14);
-  --color-destructive: #fb7185;
-  --color-destructive-muted: rgba(251, 113, 133, 0.14);
+  --color-success: #10b981;
+  --color-success-muted: rgba(16, 185, 129, 0.14);
+  --color-warning: #f59e0b;
+  --color-warning-muted: rgba(245, 158, 11, 0.14);
+  --color-destructive: #ef4444;
+  --color-destructive-muted: rgba(239, 68, 68, 0.14);
   --color-info: #38bdf8;
   --color-info-muted: rgba(56, 189, 248, 0.14);
 
   /* Overlays, glass, ambient glow */
-  --color-overlay: rgba(4, 6, 11, 0.72);
-  --color-ring: #5b9dff;
-  --color-glow: rgba(91, 157, 255, 0.3);
-  --color-surface-glass: rgba(12, 16, 24, 0.82);
-  --color-surface-header: rgba(6, 8, 13, 0.82);
-  --color-ambient-a: rgba(91, 157, 255, 0.1);
-  --color-ambient-b: rgba(245, 185, 66, 0.055);
-  --color-ambient-c: rgba(52, 211, 153, 0.045);
+  --color-overlay: rgba(5, 7, 11, 0.76);
+  --color-ring: #38bdf8;
+  --color-glow: rgba(56, 189, 248, 0.28);
+  --color-surface-glass: rgba(18, 22, 31, 0.84);
+  --color-surface-header: rgba(11, 14, 20, 0.84);
+  --color-ambient-a: rgba(56, 189, 248, 0.09);
+  --color-ambient-b: rgba(168, 85, 247, 0.06);
+  --color-ambient-c: rgba(16, 185, 129, 0.045);
 
   /* Service brand tokens */
   --service-sonarr: #38bdf8;
-  --service-radarr: #f5b942;
+  --service-radarr: #f59e0b;
   --service-lidarr: #a78bfa;
   --service-prowlarr: #94a3b8;
-  --service-qbittorrent: #60a5fa;
-  --service-sabnzbd: #fbbf24;
-  --service-seerr: #5b9dff;
-  --service-download: #60a5fa;
+  --service-qbittorrent: #10b981;
+  --service-sabnzbd: #f59e0b;
+  --service-seerr: #a855f7;
+  --service-download: #10b981;
 
   /* Typography */
   --font-sans: "Outfit", ui-sans-serif, system-ui, -apple-system, sans-serif;

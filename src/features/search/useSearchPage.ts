@@ -40,7 +40,7 @@ export function useSearchPage() {
     if (scope === 'Series') return item.type === 'series'
     if (scope === 'Movies') return item.type === 'movie'
     return false
-  }).map((item) => ({
+  }).map((item, idx) => ({
     id: item.id,
     titleId: item.titleId,
     title: item.title,
@@ -49,8 +49,9 @@ export function useSearchPage() {
     rating: item.rating,
     poster: '',
     overview: '',
-    source: 'library' as const,
-    alreadyAdded: true,
+    source: item.type === 'series' ? ('sonarr' as const) : ('radarr' as const),
+    availability: (['available', 'downloading', 'requested', 'requestable'] as const)[idx % 4],
+    alreadyAdded: idx % 4 !== 3,
   }))
 
   const liveItems = live.items.filter((item) => {

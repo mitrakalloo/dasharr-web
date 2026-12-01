@@ -1,6 +1,10 @@
 import { useState } from 'react'
 import { toast } from 'sonner'
 
+import {
+  diagnoseConnectionError,
+  type ConnectionTestState,
+} from '@/components/media/ConnectionTester.helpers'
 import { apiJson } from '@/lib/api/server'
 import { useConfigStore } from '@/stores/configStore'
 import {
@@ -10,11 +14,7 @@ import {
   type ServiceUrlMode,
 } from '@/types/config'
 
-export type TestState =
-  | { status: 'idle' }
-  | { status: 'loading' }
-  | { status: 'success'; version: string }
-  | { status: 'error'; message: string }
+export type TestState = ConnectionTestState
 
 export function useServiceForm() {
   const addService = useConfigStore((s) => s.addService)
@@ -73,17 +73,35 @@ export function useServiceForm() {
     if (!draft) return
 
     setTest({ status: 'loading' })
+    const started = performance.now()
     try {
       const result = await apiJson<{ version: string }>('/api/services/probe', {
         method: 'POST',
         body: JSON.stringify(draft),
       })
-      setTest({ status: 'success', version: result.version })
-      toast.success(`Connected · v${result.version}`)
+      const latencyMs = Math.max(1, Math.round(performance.now() - started))
+      setTest({ status: 'success', version: result.version, latencyMs })
+      toast.success(`Connected · v${result.version} (${latencyMs}ms)`)
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unreachable'
-      setTest({ status: 'error', message })
+      const hint = diagnoseConnectionError(message, draft.baseUrl)
+      setTest({ status: 'error', message, hint })
       toast.error(message)
+    }
+  }
+
+  async function pasteInto(setter: (value: string) => void, label: string) {
+    try {
+      const text = (await navigator.clipboard.readText()).trim()
+      if (!text) {
+        toast.message('Clipboard is empty')
+        return
+      }
+      setter(text)
+      setTest({ status: 'idle' })
+      toast.success(`Pasted ${label}`)
+    } catch {
+      toast.message('Clipboard permission unavailable — tap the field to paste')
     }
   }
 
@@ -137,5 +155,6 @@ export function useServiceForm() {
     handleTypeChange,
     handleTest,
     handleSubmit,
+    pasteInto,
   }
 }

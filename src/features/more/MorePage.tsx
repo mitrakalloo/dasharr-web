@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import {
   Activity,
+  CalendarDays,
   Captions,
   ChevronRight,
   Clapperboard,
@@ -28,6 +29,27 @@ import { staggerContainer, staggerItem } from '@/lib/motion'
 
 const links = [
   {
+    to: '/calendar',
+    label: 'Schedule',
+    hint: 'Upcoming episodes, movies & albums',
+    icon: CalendarDays,
+    need: null,
+  },
+  {
+    to: '/requests',
+    label: 'Requests',
+    hint: 'Seerr approvals and issues',
+    icon: Inbox,
+    need: 'seerr' as const,
+  },
+  {
+    to: '/settings',
+    label: 'Settings',
+    hint: 'Services, connection test, theme & account',
+    icon: Settings,
+    need: null,
+  },
+  {
     to: '/edit-home',
     label: 'Edit desks',
     hint: 'Dashboards, drag-and-drop widgets, presets',
@@ -39,13 +61,6 @@ const links = [
     label: 'Discover',
     hint: 'Browse trending and popular',
     icon: Compass,
-    need: 'seerr' as const,
-  },
-  {
-    to: '/requests',
-    label: 'Requests',
-    hint: 'Seerr approvals and issues',
-    icon: Inbox,
     need: 'seerr' as const,
   },
   {
@@ -64,7 +79,7 @@ const links = [
   },
   {
     to: '/activity',
-    label: 'Activity & stats',
+    label: 'Streams & stats',
     hint: 'Tautulli live streams, history & 30-day stats',
     icon: Activity,
     need: 'tautulli' as const,
@@ -92,13 +107,6 @@ const links = [
     icon: FileInput,
     need: null,
   },
-  {
-    to: '/settings',
-    label: 'Settings',
-    hint: 'Account, services, theme, invites',
-    icon: Settings,
-    need: null,
-  },
 ]
 
 export function MorePage() {
@@ -123,9 +131,9 @@ export function MorePage() {
     >
       <motion.div variants={staggerItem}>
         <PageHeader
-          eyebrow="Workspace"
-          title="More"
-          description="Services, library tools, operations, and settings"
+          eyebrow="Stack"
+          title="Services"
+          description="Connected instances, schedules, library tools, and settings"
         />
       </motion.div>
 

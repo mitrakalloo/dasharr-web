@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 
 import {
@@ -9,6 +9,7 @@ import {
   mapSabSlot,
   mapTransmissionTorrent,
 } from '@/features/queue/queue.mappers'
+import { correlateQueuePipeline } from '@/features/queue/queue.pipeline'
 import type { DemoQueueItem } from '@/data/demoDashboard'
 import { usePolling } from '@/hooks/usePolling'
 import {
@@ -85,26 +86,29 @@ async function fetchQueue(
       }
       if (service.type === 'sonarr') {
         const items = await getSonarrQueue(settings, service)
-        return items.map((item) => mapArrQueueItem(item, 'sonarr', service.id))
+        return items.map((item) => mapArrQueueItem(item, 'sonarr', service.id, service.baseUrl))
       }
       if (service.type === 'radarr') {
         const items = await getRadarrQueue(settings, service)
-        return items.map((item) => mapArrQueueItem(item, 'radarr', service.id))
+        return items.map((item) => mapArrQueueItem(item, 'radarr', service.id, service.baseUrl))
       }
       if (service.type === 'lidarr') {
         const items = await getLidarrQueue(settings, service)
-        return items.map((item) => mapArrQueueItem(item, 'lidarr', service.id))
+        return items.map((item) => mapArrQueueItem(item, 'lidarr', service.id, service.baseUrl))
       }
       return [] as DemoQueueItem[]
     }),
   )
 
-  return settled.flatMap((result) => (result.status === 'fulfilled' ? result.value : []))
+  const raw = settled.flatMap((result) => (result.status === 'fulfilled' ? result.value : []))
+  return correlateQueuePipeline(raw)
 }
 
 export function useDownloadQueue(enabled: boolean) {
   const settings = useConfigStore((state) => state.settings)
   const services = useConfigStore((state) => state.services)
+  const [optimisticStatus, setOptimisticStatus] = useState<Record<string, DemoQueueItem['status']>>({})
+  const [hiddenIds, setHiddenIds] = useState<Record<string, true>>({})
 
   const sources = useMemo(
     () => services.filter((service) => service.enabled && DOWNLOAD_TYPES.has(service.type)),
@@ -128,6 +132,8 @@ export function useDownloadQueue(enabled: boolean) {
       const service = services.find((entry) => entry.id === item.clientServiceId)
       if (!service) return
 
+      const nextStatus: DemoQueueItem['status'] = resume ? 'downloading' : 'paused'
+      setOptimisticStatus((prev) => ({ ...prev, [item.id]: nextStatus }))
       try {
         if (service.type === 'qbittorrent') {
           if (resume) await qbitResume(settings, service, item.clientItemId)
@@ -150,12 +156,18 @@ export function useDownloadQueue(enabled: boolean) {
           toast.message('Pause isn’t available for this download source')
           return
         }
-        toast.success(resume ? 'Resumed' : 'Paused')
+        toast.success(resume ? 'Resumed transfer' : 'Paused transfer')
+        state.refresh()
       } catch (error) {
+        setOptimisticStatus((prev) => {
+          const copy = { ...prev }
+          delete copy[item.id]
+          return copy
+        })
         toast.error(error instanceof Error ? error.message : 'Action failed')
       }
     },
-    [services, settings],
+    [services, settings, state],
   )
 
   const retryItem = useCallback(
@@ -175,77 +187,76 @@ export function useDownloadQueue(enabled: boolean) {
           toast.message('Force retry isn’t available for this download source')
           return
         }
-        toast.success('Force retry sent')
+        toast.success('Force recheck & reannounce sent')
+        state.refresh()
       } catch (error) {
         toast.error(error instanceof Error ? error.message : 'Retry failed')
       }
     },
-    [services, settings],
+    [services, settings, state],
   )
 
   const removeItem = useCallback(
     async (item: DemoQueueItem, blocklist = false) => {
-      if (!item.clientServiceId || !item.clientItemId || !item.canRemove) {
+      const useArr = Boolean(blocklist && item.arrServiceId && item.arrQueueId)
+      const serviceId = useArr ? item.arrServiceId : item.clientServiceId
+      const targetId = useArr ? item.arrQueueId : item.clientItemId
+      if (!serviceId || !targetId || !item.canRemove) {
         toast.message('Remove isn’t available for this download source')
         return
       }
-      const service = services.find((entry) => entry.id === item.clientServiceId)
+      const service = services.find((entry) => entry.id === serviceId)
       if (!service) return
 
+      setHiddenIds((prev) => ({ ...prev, [item.id]: true }))
       try {
         if (service.type === 'qbittorrent') {
-          await qbitDelete(settings, service, item.clientItemId, false)
+          await qbitDelete(settings, service, targetId, false)
         } else if (service.type === 'sabnzbd') {
-          await sabDelete(settings, service, item.clientItemId)
+          await sabDelete(settings, service, targetId)
         } else if (service.type === 'transmission') {
-          await transmissionRemove(settings, service, [Number(item.clientItemId)])
+          await transmissionRemove(settings, service, [Number(targetId)])
         } else if (service.type === 'nzbget') {
-          await nzbgetDelete(settings, service, Number(item.clientItemId))
+          await nzbgetDelete(settings, service, Number(targetId))
         } else if (service.type === 'deluge') {
-          await delugeRemove(settings, service, [item.clientItemId])
+          await delugeRemove(settings, service, [targetId])
         } else if (service.type === 'sonarr') {
-          await deleteSonarrQueueItem(
-            settings,
-            service,
-            Number(item.clientItemId),
-            true,
-            blocklist,
-          )
+          await deleteSonarrQueueItem(settings, service, Number(targetId), true, blocklist)
         } else if (service.type === 'radarr') {
-          await deleteRadarrQueueItem(
-            settings,
-            service,
-            Number(item.clientItemId),
-            true,
-            blocklist,
-          )
+          await deleteRadarrQueueItem(settings, service, Number(targetId), true, blocklist)
         } else if (service.type === 'lidarr') {
-          await deleteLidarrQueueItem(
-            settings,
-            service,
-            Number(item.clientItemId),
-            true,
-            blocklist,
-          )
+          await deleteLidarrQueueItem(settings, service, Number(targetId), true, blocklist)
         } else {
           toast.message('Remove isn’t available for this download source')
           return
         }
-        toast.success(blocklist ? 'Removed and blocklisted' : 'Removed from queue')
+        toast.success(blocklist ? 'Removed & blocklisted release' : 'Removed from queue')
+        state.refresh()
       } catch (error) {
+        setHiddenIds((prev) => {
+          const copy = { ...prev }
+          delete copy[item.id]
+          return copy
+        })
         toast.error(error instanceof Error ? error.message : 'Remove failed')
       }
     },
-    [services, settings],
+    [services, settings, state],
   )
+
+  const items = useMemo(() => {
+    if (state.status !== 'success') return []
+    return state.data
+      .filter((item) => !hiddenIds[item.id])
+      .map((item) =>
+        optimisticStatus[item.id] ? { ...item, status: optimisticStatus[item.id] } : item,
+      )
+  }, [hiddenIds, optimisticStatus, state])
 
   return {
     ...state,
-    items: state.status === 'success' ? state.data : [],
-    activeCount:
-      state.status === 'success'
-        ? state.data.filter((item) => item.status === 'downloading').length
-        : 0,
+    items,
+    activeCount: items.filter((item) => item.status === 'downloading').length,
     pauseOrResume,
     retryItem,
     removeItem,

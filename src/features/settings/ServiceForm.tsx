@@ -1,5 +1,6 @@
-import { AlertCircle, CheckCircle2, PlugZap, Plus } from 'lucide-react'
+import { ClipboardPaste, Plus } from 'lucide-react'
 
+import { ConnectionTester } from '@/components/media/ConnectionTester'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
@@ -15,20 +16,15 @@ export function ServiceForm() {
   const form = useServiceForm()
 
   return (
-    <form
-      onSubmit={form.handleSubmit}
-      className="panel space-y-5 rounded-[var(--radius-2xl)] p-5"
-    >
+    <form onSubmit={form.handleSubmit} className="panel space-y-5 rounded-[var(--radius-2xl)] p-5">
       <div>
-        <h2 className="font-display text-base font-semibold tracking-tight text-[var(--color-foreground)]">
-          Add service
-        </h2>
+        <h2 className="font-display text-base font-semibold tracking-tight text-[var(--color-foreground)]">Add service</h2>
         <p className="mt-1 text-xs text-[var(--color-muted-foreground)]">
-          Credentials are encrypted on the server and used only when communicating with your stack.
+          Credentials are encrypted on the server and never exposed in client-side requests.
         </p>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <Select
           label="Service type"
           value={form.type}
@@ -50,7 +46,17 @@ export function ServiceForm() {
           spellCheck={false}
           value={form.baseUrl}
           onChange={(e) => form.setBaseUrl(e.target.value)}
-          placeholder="http://192.168.1.10:8989"
+          placeholder={`http://192.168.1.10:${form.meta.defaultPort}`}
+          trailing={
+            <button
+              type="button"
+              aria-label="Paste Base URL"
+              onClick={() => void form.pasteInto(form.setBaseUrl, 'URL')}
+              className="inline-flex size-8 cursor-pointer items-center justify-center rounded-[var(--radius-sm)] text-[var(--color-muted-foreground)] transition-[transform,background-color,color] duration-[var(--duration-fast)] hover:bg-[var(--color-hover)] hover:text-[var(--color-foreground)] active:scale-95"
+            >
+              <ClipboardPaste className="size-4" aria-hidden />
+            </button>
+          }
         />
         <Input
           label="Local URL (optional)"
@@ -61,7 +67,7 @@ export function ServiceForm() {
           spellCheck={false}
           value={form.localUrl}
           onChange={(e) => form.setLocalUrl(e.target.value)}
-          placeholder="http://192.168.1.10:8989"
+          placeholder={`http://192.168.1.10:${form.meta.defaultPort}`}
         />
         <Input
           label="Remote URL (optional)"
@@ -88,17 +94,26 @@ export function ServiceForm() {
           }
         />
         {form.meta.needsApiKey ? (
-          <Input
-            wrapperClassName="md:col-span-2"
-            label={form.type === 'deluge' ? 'Web password' : 'API key'}
-            type="password"
-            autoCapitalize="none"
-            autoCorrect="off"
-            spellCheck={false}
-            value={form.apiKey}
-            onChange={(e) => form.setApiKey(e.target.value)}
-            placeholder="Paste API key or token"
-          />
+          <div className="space-y-1.5 md:col-span-2">
+            <Input
+              label={form.type === 'deluge' ? 'Web password' : 'API key'}
+              type="password"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              value={form.apiKey}
+              onChange={(e) => form.setApiKey(e.target.value)}
+              placeholder="Paste API key or token"
+            />
+            <button
+              type="button"
+              onClick={() => void form.pasteInto(form.setApiKey, 'API key')}
+              className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-[var(--radius-md)] px-2 text-xs font-medium text-[var(--color-primary)] transition-[transform,background-color] duration-[var(--duration-fast)] hover:bg-[var(--color-primary-muted)] active:scale-95"
+            >
+              <ClipboardPaste className="size-3.5" aria-hidden />
+              Paste API key from clipboard
+            </button>
+          </div>
         ) : null}
         {form.meta.needsBasicAuth ? (
           <>
@@ -120,32 +135,11 @@ export function ServiceForm() {
         ) : null}
       </div>
 
-      {form.test.status === 'success' ? (
-        <div className="flex items-center gap-2 rounded-[var(--radius-lg)] border border-[var(--color-success)]/25 bg-[var(--color-success-muted)] px-3 py-2.5 text-xs font-medium text-[var(--color-success)]">
-          <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
-          <span>Connected · v{form.test.version}</span>
-        </div>
-      ) : null}
+      <ConnectionTester state={form.test} onTest={() => void form.handleTest()} />
 
-      {form.test.status === 'error' ? (
-        <div className="flex items-center gap-2 rounded-[var(--radius-lg)] border border-[var(--color-destructive)]/25 bg-[var(--color-destructive-muted)] px-3 py-2.5 text-xs font-medium text-[var(--color-destructive)]">
-          <AlertCircle className="size-4 shrink-0" aria-hidden="true" />
-          <span>{form.test.message}</span>
-        </div>
-      ) : null}
-
-      <div className="flex flex-wrap items-center gap-2.5 pt-1">
-        <Button
-          type="button"
-          variant="secondary"
-          loading={form.test.status === 'loading'}
-          onClick={() => void form.handleTest()}
-        >
-          <PlugZap className="size-4" />
-          Test connection
-        </Button>
-        <Button type="submit" loading={form.busy}>
-          <Plus className="size-4" />
+      <div className="pt-1">
+        <Button type="submit" loading={form.busy} className="w-full sm:w-auto">
+          <Plus className="size-4" aria-hidden />
           Save service
         </Button>
       </div>

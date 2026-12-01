@@ -25,6 +25,7 @@ const QUEUE_SIDEBAR_PATHS = new Set([
   '/subtitles',
   '/activity',
   '/storage',
+  '/services',
   '/more',
 ])
 

@@ -1,19 +1,31 @@
+import { useCallback } from 'react'
+import { toast } from 'sonner'
+
 import { BottomTabBar } from '@/components/layout/BottomTabBar'
 import { PageTransition } from '@/components/layout/PageTransition'
+import { PullToRefresh } from '@/components/layout/PullToRefresh'
 import { QueueSidebar } from '@/components/layout/QueueSidebar'
 import { ShortcutsModal } from '@/components/layout/ShortcutsModal'
 import { SideNavRail } from '@/components/layout/SideNavRail'
 import { TopBar } from '@/components/layout/TopBar'
 import { useAppShell } from '@/components/layout/useAppShell'
+import { usePullToRefresh } from '@/components/layout/usePullToRefresh'
 import { CommandPalette } from '@/features/command/CommandPalette'
 import { HealthSheet } from '@/features/overview/HealthSheet'
 import { AddMediaSheet } from '@/features/search/AddMediaSheet'
 import { cn } from '@/lib/cn'
+import { useRefreshStore } from '@/stores/refreshStore'
 import { useSheetOpen } from '@/stores/sheetStore'
 
 export function AppShell() {
   const sheetOpen = useSheetOpen()
   const shell = useAppShell()
+  const bumpRefresh = useRefreshStore((state) => state.bump)
+  const handlePullRefresh = useCallback(() => {
+    bumpRefresh()
+    toast.message('Refreshing connected services')
+  }, [bumpRefresh])
+  const pull = usePullToRefresh(shell.scrollEl, handlePullRefresh)
 
   return (
     <div className="flex h-dvh max-h-dvh overflow-hidden bg-transparent text-[var(--color-foreground)]">
@@ -57,6 +69,11 @@ export function AppShell() {
                   : 'pb-4',
               )}
             >
+              <PullToRefresh
+                pullDistance={pull.pullDistance}
+                refreshing={pull.refreshing}
+                ready={pull.ready}
+              />
               <PageTransition />
             </main>
 

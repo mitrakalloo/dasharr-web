@@ -261,7 +261,7 @@ export function CommandPalette({
         : []
 
     const navItems: PaletteEntry[] = [
-      ...PRIMARY_NAV.filter((item) => item.to !== '/more').map((item) => ({
+      ...PRIMARY_NAV.filter((item) => item.to !== '/more' && item.to !== '/services').map((item) => ({
         id: item.to,
         group: 'Navigate' as const,
         label: item.label,

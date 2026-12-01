@@ -27,8 +27,6 @@ export function usePolling<T>(
     }
 
     let cancelled = false
-    let timer: number | undefined
-
     async function load(isInitial: boolean) {
       if (isInitial) setState({ status: 'loading' })
       try {
@@ -41,13 +39,13 @@ export function usePolling<T>(
     }
 
     void load(true)
-    timer = window.setInterval(() => {
+    const timer = window.setInterval(() => {
       void load(false)
     }, intervalMs)
 
     return () => {
       cancelled = true
-      if (timer) window.clearInterval(timer)
+      window.clearInterval(timer)
     }
   }, [key, intervalMs, enabled, localTick, globalNonce])
 

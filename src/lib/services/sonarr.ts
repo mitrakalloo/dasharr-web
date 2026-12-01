@@ -94,7 +94,7 @@ export async function getSonarrQueue(settings: AppSettings, service: ServiceConf
   const data = await serviceJson<{ records: ArrQueueItem[] } | ArrQueueItem[]>(
     settings,
     service,
-    '/api/v3/queue?page=1&pageSize=50&includeUnknownSeriesItems=true',
+    '/api/v3/queue?page=1&pageSize=50&includeUnknownSeriesItems=true&includeSeries=true&includeEpisode=true',
   )
   return Array.isArray(data) ? data : data.records
 }

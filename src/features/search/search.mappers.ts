@@ -1,3 +1,4 @@
+import type { MediaAvailability } from '@/components/media/MediaPosterCard'
 import type { MediaSearchItem } from '@/hooks/useMediaSearch'
 import { liveTitleId } from '@/lib/liveTitleId'
 import type { LidarrAlbum } from '@/lib/services/lidarr'
@@ -15,6 +16,13 @@ function tmdbPoster(path?: string): string {
   return `https://image.tmdb.org/t/p/w185${path}`
 }
 
+function seerrAvailability(status?: number): MediaAvailability {
+  if (status === 5 || status === 4) return 'available'
+  if (status === 3) return 'downloading'
+  if (status === 2) return 'requested'
+  return 'requestable'
+}
+
 export function mapSeerrResult(item: SeerrSearchResult): MediaSearchItem {
   const title = item.title ?? item.name ?? item.originalTitle ?? item.originalName ?? 'Untitled'
   const date = item.releaseDate ?? item.firstAirDate
@@ -24,6 +32,7 @@ export function mapSeerrResult(item: SeerrSearchResult): MediaSearchItem {
     Number.isFinite(externalId) && externalId > 0
       ? liveTitleId(mediaType === 'tv' ? 'sonarr' : 'radarr', externalId)
       : undefined
+  const availability = seerrAvailability(item.mediaInfo?.status)
   return {
     id: `seerr-${item.mediaType}-${item.id}`,
     titleId,
@@ -35,11 +44,13 @@ export function mapSeerrResult(item: SeerrSearchResult): MediaSearchItem {
     overview: item.overview ?? '',
     source: 'seerr',
     tmdbId: item.id,
-    alreadyAdded: Boolean(item.mediaInfo),
+    availability,
+    alreadyAdded: availability !== 'requestable',
   }
 }
 
 export function mapLibrarySeries(item: SonarrSeries, baseUrl: string): MediaSearchItem {
+  const hasFiles = (item.statistics?.episodeFileCount ?? 0) > 0
   return {
     id: `lib-sonarr-${item.id}`,
     titleId: liveTitleId('sonarr', item.id),
@@ -49,7 +60,8 @@ export function mapLibrarySeries(item: SonarrSeries, baseUrl: string): MediaSear
     rating: item.ratings?.value ?? 0,
     poster: sonarrPosterUrl(item, baseUrl) ?? '',
     overview: item.overview ?? '',
-    source: 'library',
+    source: 'sonarr',
+    availability: hasFiles ? 'available' : 'monitored',
     alreadyAdded: true,
   }
 }
@@ -64,7 +76,9 @@ export function mapLibraryMovie(item: RadarrMovie, baseUrl: string): MediaSearch
     rating: item.ratings?.tmdb?.value ?? item.ratings?.value ?? 0,
     poster: radarrPosterUrl(item, baseUrl) ?? '',
     overview: item.overview ?? '',
-    source: 'library',
+    source: 'radarr',
+    tmdbId: item.tmdbId,
+    availability: item.hasFile ? 'available' : 'monitored',
     alreadyAdded: true,
   }
 }
@@ -73,6 +87,8 @@ export function mapSonarrLookup(
   item: SonarrSeries & { tvdbId?: number },
   baseUrl: string,
 ): MediaSearchItem {
+  const added = Boolean(item.id)
+  const hasFiles = (item.statistics?.episodeFileCount ?? 0) > 0
   return {
     id: `lookup-sonarr-${item.tvdbId ?? item.title}`,
     titleId: item.id ? liveTitleId('sonarr', item.id) : undefined,
@@ -83,12 +99,14 @@ export function mapSonarrLookup(
     poster: sonarrPosterUrl(item, baseUrl) ?? '',
     overview: item.overview ?? '',
     source: 'sonarr',
-    alreadyAdded: Boolean(item.id),
+    availability: added ? (hasFiles ? 'available' : 'monitored') : 'requestable',
+    alreadyAdded: added,
     raw: item,
   }
 }
 
 export function mapRadarrLookup(item: RadarrMovie, baseUrl: string): MediaSearchItem {
+  const added = Boolean(item.id)
   return {
     id: `lookup-radarr-${item.tmdbId ?? item.title}`,
     titleId: item.id ? liveTitleId('radarr', item.id) : undefined,
@@ -100,7 +118,8 @@ export function mapRadarrLookup(item: RadarrMovie, baseUrl: string): MediaSearch
     overview: item.overview ?? '',
     source: 'radarr',
     tmdbId: item.tmdbId,
-    alreadyAdded: Boolean(item.id),
+    availability: added ? (item.hasFile ? 'available' : 'monitored') : 'requestable',
+    alreadyAdded: added,
     raw: item,
   }
 }

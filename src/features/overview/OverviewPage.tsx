@@ -6,6 +6,9 @@ import { HomeDashboardSwitcher } from '@/features/home/HomeDashboardSwitcher'
 import { HomeWidgetRenderer } from '@/features/home/HomeWidgetRenderer'
 import { OnboardingHome } from '@/features/home/OnboardingHome'
 import { useHomePage } from '@/features/home/useHomePage'
+import { AttentionHero } from '@/features/overview/AttentionHero'
+import { ServiceHealthStrip } from '@/features/overview/ServiceHealthStrip'
+import { useAttentionItems } from '@/features/overview/useAttentionItems'
 import { QueueItemSheet } from '@/features/queue/QueueItemSheet'
 import { SeerrRequestSheet } from '@/features/seerr/SeerrRequestSheet'
 import { useConfiguredStack } from '@/hooks/useConfiguredStack'
@@ -17,6 +20,15 @@ export function OverviewPage() {
   const { needsSetup, hydrated } = useConfiguredStack()
   const home = useHomePage()
   const o = home.overview
+  const attention = useAttentionItems({
+    isDemo: o.isDemo,
+    queueItems: o.queueItems,
+    seerrRequests: home.seerr.status === 'success' ? home.seerr.data : [],
+    onRetryQueue: (item) => o.retryItem(item),
+    onBlocklistQueue: (item) => o.removeItem(item, true),
+    onApproveRequest: home.seerr.approve,
+    onDeclineRequest: home.seerr.decline,
+  })
 
   if (!hydrated || !home.ready || !home.active) {
     return <PageSkeleton variant="dashboard" />
@@ -37,6 +49,14 @@ export function OverviewPage() {
       initial="initial"
       animate="animate"
     >
+      <motion.div variants={staggerItem}>
+        <ServiceHealthStrip />
+      </motion.div>
+
+      <motion.div variants={staggerItem}>
+        <AttentionHero items={attention.items} busyId={attention.busyId} />
+      </motion.div>
+
       <motion.div variants={staggerItem}>
         <HomeDashboardSwitcher
           dashboards={home.dashboards}
@@ -67,6 +87,9 @@ export function OverviewPage() {
           home.selected?.canPause
             ? () => void o.pauseOrResume(home.selected!, home.selected!.status === 'paused')
             : undefined
+        }
+        onRetry={
+          home.selected?.canRetry ? () => void o.retryItem(home.selected!) : undefined
         }
         onRemove={
           home.selected?.canRemove ? () => void o.removeItem?.(home.selected!) : undefined

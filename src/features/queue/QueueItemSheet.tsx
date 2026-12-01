@@ -1,78 +1,121 @@
-import { Link } from 'react-router-dom'
-import { ArrowUpRight, ExternalLink } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+import {
+  AlertTriangle,
+  ExternalLink,
+  FolderInput,
+  Pause,
+  Play,
+  RotateCcw,
+  Trash2,
+  Users,
+} from 'lucide-react'
 
+import { ActionBottomSheet, type BottomSheetAction } from '@/components/media/ActionBottomSheet'
 import { Badge } from '@/components/ui/Badge'
-import { BottomSheet } from '@/components/ui/BottomSheet'
-import { Button } from '@/components/ui/Button'
 import { PosterThumb } from '@/components/ui/PosterThumb'
 import { ProgressBar } from '@/components/ui/ProgressBar'
 import type { DemoQueueItem } from '@/data/demoDashboard'
-import { serviceAccent } from '@/lib/serviceColors'
 import { titlePath } from '@/data/demoTitles'
-import { useConfigStore } from '@/stores/configStore'
+import { serviceAccent } from '@/lib/serviceColors'
 
 interface QueueItemSheetProps {
   item: DemoQueueItem | null
   onClose: () => void
   onPause?: () => void
+  onRetry?: () => void
   onRemove?: () => void
 }
 
-export function QueueItemSheet({ item, onClose, onPause, onRemove }: QueueItemSheetProps) {
-  const services = useConfigStore((state) => state.services)
-  const matchedService = item
-    ? services.find((service) => service.enabled && service.type === item.service)
-    : undefined
-  const accent = item ? serviceAccent(item.service) : undefined
+export function QueueItemSheet({ item, onClose, onPause, onRetry, onRemove }: QueueItemSheetProps) {
+  const navigate = useNavigate()
+  const primaryService = item ? (item.arrService ?? item.service) : undefined
+  const accent = primaryService ? serviceAccent(primaryService) : undefined
   const paused = item?.status === 'paused'
-  const showPause = Boolean(item?.canPause && onPause)
-  const showRemove = Boolean(item?.canRemove && onRemove)
+
+  const actions: BottomSheetAction[] = [
+    ...(item?.titleId
+      ? [{
+          id: 'open-title',
+          label: 'Open title details',
+          icon: <ExternalLink className="size-4" aria-hidden />,
+          tone: 'primary' as const,
+          onSelect: () => { onClose(); navigate(titlePath(item.titleId!)) },
+        }]
+      : []),
+    ...(item?.warningKind === 'import'
+      ? [{
+          id: 'manual-import',
+          label: 'Open Manual Import',
+          description: 'Match completed files directly in *arr',
+          icon: <FolderInput className="size-4" aria-hidden />,
+          tone: 'accent' as const,
+          onSelect: () => { onClose(); navigate('/manual-import') },
+        }]
+      : []),
+    ...(item?.canPause && onPause
+      ? [{
+          id: 'pause',
+          label: paused ? 'Resume transfer' : 'Pause transfer',
+          icon: paused ? <Play className="size-4" aria-hidden /> : <Pause className="size-4" aria-hidden />,
+          onSelect: () => { onPause(); onClose() },
+        }]
+      : []),
+    ...(item?.canRetry && onRetry
+      ? [{
+          id: 'retry',
+          label: 'Force recheck & reannounce',
+          icon: <RotateCcw className="size-4" aria-hidden />,
+          onSelect: () => { onRetry(); onClose() },
+        }]
+      : []),
+    ...(item?.canRemove && onRemove
+      ? [{
+          id: 'remove',
+          label: item.arrService ? 'Remove or blocklist release' : 'Remove transfer',
+          icon: <Trash2 className="size-4" aria-hidden />,
+          tone: 'danger' as const,
+          onSelect: () => { onRemove(); onClose() },
+        }]
+      : []),
+  ]
 
   return (
-    <BottomSheet
+    <ActionBottomSheet
       open={Boolean(item)}
       onClose={onClose}
-      title={item?.title ?? 'Download'}
-      subtitle={item ? `${item.service} · ${item.quality}` : undefined}
-      desktop="drawer"
+      title={item?.title ?? 'Transfer'}
+      subtitle={item ? `${primaryService} · ${item.quality}` : undefined}
+      actions={actions}
     >
       {item ? (
-        <div className="space-y-5">
+        <div className="space-y-4">
           <div className="flex gap-3.5">
-            <PosterThumb
-              src={item.poster}
-              label={item.title}
-              accent={accent ?? '#38bdf8'}
-              className="h-28 w-20"
-            />
+            <PosterThumb src={item.poster} label={item.title} accent={accent ?? '#38BDF8'} className="h-24 w-16" />
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap gap-1.5">
-                {matchedService ? (
-                  <Link to={`/service/${matchedService.id}`} onClick={onClose}>
-                    <Badge color={accent} className="cursor-pointer hover:opacity-85">
-                      {item.service}
-                      <ArrowUpRight className="ml-0.5 inline size-3" aria-hidden />
-                    </Badge>
-                  </Link>
-                ) : (
-                  <Badge color={accent}>{item.service}</Badge>
-                )}
+                <Badge color={accent}>{primaryService}</Badge>
+                {item.clientName ? <Badge color={serviceAccent(item.clientName.toLowerCase())}>{item.clientName}</Badge> : null}
                 <Badge>{item.quality}</Badge>
+                {item.indexerName ? <Badge>{item.indexerName}</Badge> : null}
               </div>
               <p className="mt-2 text-sm text-[var(--color-muted-foreground)]">{item.subtitle}</p>
-              <p className="mt-2 tabular text-xs text-[var(--color-muted-foreground)]">
-                {item.size} · {item.speed}
+              <p className="tabular mt-1.5 flex items-center gap-2 text-xs text-[var(--color-muted-foreground)]">
+                <span>{item.size} · {item.speed}</span>
+                {typeof item.seeds === 'number' ? (
+                  <span className="inline-flex items-center gap-1">
+                    <Users className="size-3" aria-hidden />
+                    {item.seeds}/{item.peers ?? 0}
+                  </span>
+                ) : null}
               </p>
             </div>
           </div>
 
-          {item.titleId ? (
-            <Link to={titlePath(item.titleId)} onClick={onClose} className="block">
-              <Button variant="soft" className="w-full">
-                Open title details
-                <ExternalLink className="size-4" aria-hidden />
-              </Button>
-            </Link>
+          {item.warningMessage ? (
+            <div className="flex items-start gap-2 rounded-[var(--radius-xl)] border border-[var(--color-destructive)]/30 bg-[var(--color-destructive-muted)] p-3 text-xs font-medium text-[var(--color-destructive)]">
+              <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
+              <span>{item.warningMessage}</span>
+            </div>
           ) : null}
 
           <div className="rounded-[var(--radius-xl)] border border-[var(--color-hairline)] bg-[var(--color-surface-subtle)] p-3.5">
@@ -82,77 +125,12 @@ export function QueueItemSheet({ item, onClose, onPause, onRemove }: QueueItemSh
             </div>
             <ProgressBar
               value={item.progress}
-              color={accent}
-              live={item.status === 'downloading'}
+              color={item.warningKind ? 'var(--color-destructive)' : accent}
+              live={item.status === 'downloading' && !item.warningKind}
             />
           </div>
-
-          {item.overview ? (
-            <p className="text-sm leading-relaxed text-[var(--color-muted-foreground)]">
-              {item.overview}
-            </p>
-          ) : null}
-
-          {item.indexers.length > 0 ? (
-            <div className="space-y-2">
-              <h3 className="font-display text-sm font-semibold tracking-tight">Indexer grabs</h3>
-              <div className="space-y-2">
-                {item.indexers.map((indexer) => (
-                  <Link
-                    key={indexer.name}
-                    to="/indexers"
-                    onClick={onClose}
-                    className="flex min-h-[var(--tap)] items-center justify-between gap-3 rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface-subtle)] px-3.5 py-2 transition-colors hover:border-[var(--color-border-strong)] hover:bg-[var(--color-hover)]"
-                  >
-                    <div>
-                      <p className="text-sm font-medium">{indexer.name}</p>
-                      <p className="tabular text-xs text-[var(--color-muted-foreground)]">
-                        {indexer.size}
-                        {indexer.seeders ? ` · ${indexer.seeders} seeders` : ''} · score{' '}
-                        {indexer.score}
-                      </p>
-                    </div>
-                    <ArrowUpRight className="size-4 text-[var(--color-muted-foreground)]" aria-hidden />
-                  </Link>
-                ))}
-              </div>
-            </div>
-          ) : null}
-
-          {showPause || showRemove ? (
-            <div className={showPause && showRemove ? 'grid grid-cols-2 gap-2.5 pt-1' : 'pt-1'}>
-              {showPause ? (
-                <Button
-                  variant="secondary"
-                  className="w-full"
-                  onClick={() => {
-                    onPause?.()
-                    onClose()
-                  }}
-                >
-                  {paused ? 'Resume' : 'Pause'}
-                </Button>
-              ) : null}
-              {showRemove ? (
-                <Button
-                  variant="danger"
-                  className="w-full"
-                  onClick={() => {
-                    onRemove?.()
-                    onClose()
-                  }}
-                >
-                  Remove
-                </Button>
-              ) : null}
-            </div>
-          ) : (
-            <p className="text-xs text-[var(--color-muted-foreground)]">
-              Pause and remove controls apply to active download-client queue items.
-            </p>
-          )}
         </div>
       ) : null}
-    </BottomSheet>
+    </ActionBottomSheet>
   )
 }

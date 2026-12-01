@@ -54,6 +54,19 @@ export type DemoQueueItem = {
   clientServiceId?: string
   /** qBittorrent hash, SABnzbd nzo_id, or *arr queue id */
   clientItemId?: string
+  /** Linked *arr service & queue id when correlated with a download client transfer */
+  arrService?: 'sonarr' | 'radarr' | 'lidarr'
+  arrServiceId?: string
+  arrQueueId?: string
+  clientName?: string
+  indexerName?: string
+  downloadHash?: string
+  seeds?: number
+  peers?: number
+  uploadSpeed?: string
+  /** Raw client/arr warning state for Attention Hero & inline diagnostics */
+  warningKind?: 'stalled' | 'import' | 'error'
+  warningMessage?: string
   canPause?: boolean
   canRemove?: boolean
   canRetry?: boolean
@@ -254,6 +267,13 @@ export const DEMO_QUEUE: DemoQueueItem[] = [
       { name: 'TorrentLeech', seeders: 214, size: '2.7 GB', score: 98 },
       { name: 'NZBGeek', seeders: 0, size: '2.6 GB', score: 91 },
     ],
+    arrService: 'sonarr',
+    clientName: 'qBittorrent',
+    indexerName: 'TorrentLeech',
+    seeds: 42,
+    peers: 9,
+    canPause: true,
+    canRemove: true,
     canRetry: true,
   },
   {
@@ -268,13 +288,16 @@ export const DEMO_QUEUE: DemoQueueItem[] = [
     speed: '19.7 MB/s',
     size: '18.4 / 45.2 GB',
     status: 'downloading',
-    service: 'sabnzbd',
+    service: 'radarr',
     poster: 'https://image.tmdb.org/t/p/w185/1pdfLvkbY9ohJlCjQH2CZzeYwsM.jpg',
     overview: 'Paul Atreides unites with Chani and the Fremen while seeking revenge against the conspirators.',
     indexers: [
       { name: 'Usenet-Crawler', seeders: 0, size: '45.2 GB', score: 100 },
       { name: 'SceneHD', seeders: 42, size: '44.8 GB', score: 88 },
     ],
+    arrService: 'radarr',
+    clientName: 'SABnzbd',
+    indexerName: 'Usenet-Crawler',
     canPause: true,
     canRemove: true,
     canRetry: true,
@@ -295,6 +318,13 @@ export const DEMO_QUEUE: DemoQueueItem[] = [
     poster: 'https://image.tmdb.org/t/p/w185/7O4iVfOMTuHJl0gPzH4vA9nAgcn.jpg',
     overview: 'Lord Toranaga’s plans reach a breaking point as Blackthorne’s loyalties are tested.',
     indexers: [{ name: 'BeyondHD', seeders: 88, size: '3.1 GB', score: 95 }],
+    arrService: 'sonarr',
+    clientName: 'qBittorrent',
+    indexerName: 'BeyondHD',
+    seeds: 0,
+    peers: 0,
+    warningKind: 'import',
+    warningMessage: 'Automatic import failed — folder needs manual match',
     canPause: true,
     canRemove: true,
     canRetry: true,
@@ -304,17 +334,26 @@ export const DEMO_QUEUE: DemoQueueItem[] = [
     titleId: 'the-bear',
     title: 'The Bear',
     subtitle: 'S03E01 · Tomorrow',
-    quality: 'WEBRip-720p',
+    quality: 'WEBRip-1080p',
     releaseGroup: 'FLUX',
     progress: 12,
-    eta: '1h 05m',
-    speed: '6.2 MB/s',
+    eta: '∞',
+    speed: '0 B/s',
     size: '0.2 / 1.4 GB',
-    status: 'queued',
-    service: 'sonarr',
+    status: 'downloading',
+    service: 'qbittorrent',
     poster: 'https://image.tmdb.org/t/p/w185/sHFlbKS3WLqMnp9t2XFa2Vfc1OW.jpg',
     overview: 'Carmy returns from Copenhagen with a new vision that upends the entire kitchen.',
-    indexers: [{ name: 'IPT', seeders: 56, size: '1.4 GB', score: 82 }],
+    indexers: [{ name: 'IPT', seeders: 0, size: '1.4 GB', score: 82 }],
+    arrService: 'sonarr',
+    clientName: 'qBittorrent',
+    indexerName: 'IPT',
+    seeds: 0,
+    peers: 3,
+    warningKind: 'stalled',
+    warningMessage: 'Stalled torrent · 0 active seeders connected',
+    canPause: true,
+    canRemove: true,
     canRetry: true,
   },
 ]

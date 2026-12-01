@@ -1,20 +1,20 @@
 import type { ServiceType } from '@/types/config'
 
-/** Matches dasharr/theme/colors.ts darkServiceKindColor */
+/** Semantic color language across the *arr media orchestration stack. */
 export const SERVICE_ACCENT: Record<string, string> = {
   sonarr: '#38BDF8',
   radarr: '#F59E0B',
+  qbittorrent: '#10B981',
+  seerr: '#A855F7',
   lidarr: '#A78BFA',
   prowlarr: '#94A3B8',
-  qbittorrent: '#60A5FA',
-  sabnzbd: '#FBBF24',
-  seerr: '#3B82F6',
+  sabnzbd: '#F59E0B',
   tautulli: '#2DD4BF',
-  transmission: '#D35400',
-  nzbget: '#34D399',
-  deluge: '#4B7BEC',
+  transmission: '#10B981',
+  nzbget: '#10B981',
+  deluge: '#10B981',
   readarr: '#E879F9',
-  whisparr: '#FB7185',
+  whisparr: '#EF4444',
   bazarr: '#38BDF8',
   unraid: '#F97316',
 }

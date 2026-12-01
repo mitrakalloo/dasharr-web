@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
+import type { MediaAvailability } from '@/components/media/MediaPosterCard'
 import type { AddOptions, AddOptionsBundle } from '@/features/search/addOptions.types'
 import { fetchAddOptionsBundle } from '@/features/search/fetchAddOptions'
 import { addMediaSearchItem } from '@/features/search/search.actions'
@@ -34,6 +35,7 @@ export type MediaSearchItem = {
   overview: string
   source: 'seerr' | 'sonarr' | 'radarr' | 'lidarr' | 'readarr' | 'whisparr' | 'library'
   tmdbId?: number
+  availability?: MediaAvailability
   alreadyAdded?: boolean
   raw?: unknown
 }
@@ -109,64 +111,105 @@ export function useMediaSearch(
           return
         }
 
-        const results: MediaSearchItem[] = []
         const want = (type: ServiceType) =>
           serviceFilter === 'all' || serviceFilter === type
+        const lowerQuery = trimmed.toLowerCase()
+        const localMatches: MediaSearchItem[] = []
+        const externalResults: MediaSearchItem[] = []
+        const tasks: Array<Promise<void>> = []
 
         if (seerr && want('seerr')) {
-          const rows = await searchSeerr(settings, seerr, trimmed)
-          results.push(...rows.map(mapSeerrResult))
-        } else {
-          const tasks: Array<Promise<void>> = []
-          if (sonarr && want('sonarr')) {
-            tasks.push(
-              lookupSonarrSeries(settings, sonarr, trimmed).then((rows) => {
-                results.push(
-                  ...rows.slice(0, 20).map((item) => mapSonarrLookup(item, sonarr.baseUrl)),
-                )
-              }),
-            )
-          }
-          if (radarr && want('radarr')) {
-            tasks.push(
-              lookupRadarrMovies(settings, radarr, trimmed).then((rows) => {
-                results.push(
-                  ...rows.slice(0, 20).map((item) => mapRadarrLookup(item, radarr.baseUrl)),
-                )
-              }),
-            )
-          }
-          if (lidarr && want('lidarr')) {
-            tasks.push(
-              lookupLidarrAlbums(settings, lidarr, trimmed).then((rows) => {
-                results.push(
-                  ...rows.slice(0, 20).map((item) => mapLidarrLookup(item, lidarr.baseUrl)),
-                )
-              }),
-            )
-          }
-          if (readarr && want('readarr')) {
-            tasks.push(
-              lookupReadarrBooks(settings, readarr, trimmed).then((rows) => {
-                results.push(...rows.slice(0, 20).map(mapReadarrLookup))
-              }),
-            )
-          }
-          if (whisparr && want('whisparr')) {
-            tasks.push(
-              lookupWhisparrMovies(settings, whisparr, trimmed).then((rows) => {
-                results.push(
-                  ...rows
-                    .slice(0, 20)
-                    .map((item) => mapWhisparrLookup(item, whisparr.baseUrl)),
-                )
-              }),
-            )
-          }
-          await Promise.all(tasks)
+          tasks.push(
+            searchSeerr(settings, seerr, trimmed).then((rows) => {
+              externalResults.push(...rows.map(mapSeerrResult))
+            }),
+          )
+        }
+        if (sonarr && want('sonarr')) {
+          tasks.push(
+            (seerr && serviceFilter === 'all'
+              ? getSonarrSeries(settings, sonarr).then((rows) => {
+                  localMatches.push(
+                    ...rows
+                      .filter((item) => item.title.toLowerCase().includes(lowerQuery))
+                      .slice(0, 15)
+                      .map((item) => mapLibrarySeries(item, sonarr.baseUrl)),
+                  )
+                })
+              : lookupSonarrSeries(settings, sonarr, trimmed).then((rows) => {
+                  externalResults.push(
+                    ...rows.slice(0, 20).map((item) => mapSonarrLookup(item, sonarr.baseUrl)),
+                  )
+                })),
+          )
+        }
+        if (radarr && want('radarr')) {
+          tasks.push(
+            (seerr && serviceFilter === 'all'
+              ? getRadarrMovies(settings, radarr).then((rows) => {
+                  localMatches.push(
+                    ...rows
+                      .filter((item) => item.title.toLowerCase().includes(lowerQuery))
+                      .slice(0, 15)
+                      .map((item) => mapLibraryMovie(item, radarr.baseUrl)),
+                  )
+                })
+              : lookupRadarrMovies(settings, radarr, trimmed).then((rows) => {
+                  externalResults.push(
+                    ...rows.slice(0, 20).map((item) => mapRadarrLookup(item, radarr.baseUrl)),
+                  )
+                })),
+          )
+        }
+        if (lidarr && want('lidarr')) {
+          tasks.push(
+            lookupLidarrAlbums(settings, lidarr, trimmed).then((rows) => {
+              externalResults.push(
+                ...rows.slice(0, 20).map((item) => mapLidarrLookup(item, lidarr.baseUrl)),
+              )
+            }),
+          )
+        }
+        if (readarr && want('readarr')) {
+          tasks.push(
+            lookupReadarrBooks(settings, readarr, trimmed).then((rows) => {
+              externalResults.push(...rows.slice(0, 20).map(mapReadarrLookup))
+            }),
+          )
+        }
+        if (whisparr && want('whisparr')) {
+          tasks.push(
+            lookupWhisparrMovies(settings, whisparr, trimmed).then((rows) => {
+              externalResults.push(
+                ...rows
+                  .slice(0, 20)
+                  .map((item) => mapWhisparrLookup(item, whisparr.baseUrl)),
+              )
+            }),
+          )
         }
 
-        if (!cancelled) setState({ status: 'success', data: results })
+        await Promise.allSettled(tasks)
+
+        const localByTmdb = new Map<string, MediaSearchItem>()
+        const localByKey = new Map<string, MediaSearchItem>()
+        for (const item of localMatches) {
+          if (item.tmdbId) localByTmdb.set(`${item.type}:${item.tmdbId}`, item)
+          localByKey.set(`${item.type}:${item.title.toLowerCase()}:${item.year}`, item)
+        }
+
+        const merged: MediaSearchItem[] = [...localMatches]
+        const seen = new Set(localMatches.map((item) => `${item.type}:${item.title.toLowerCase()}:${item.year}`))
+
+        for (const item of externalResults) {
+          const tmdbKey = item.tmdbId ? `${item.type}:${item.tmdbId}` : ''
+          const nameKey = `${item.type}:${item.title.toLowerCase()}:${item.year}`
+          if ((tmdbKey && localByTmdb.has(tmdbKey)) || seen.has(nameKey)) continue
+          seen.add(nameKey)
+          merged.push(item)
+        }
+
+        if (!cancelled) setState({ status: 'success', data: merged })
       } catch (error) {
         if (!cancelled) {
           setState({

@@ -11,9 +11,9 @@ import {
   LayoutDashboard,
   Library,
   ListVideo,
-  MoreHorizontal,
   Radar,
   Search,
+  Server,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -37,7 +37,7 @@ export interface GChordItem {
   label: string
 }
 
-/** Parity with native Dasharr mobile tabs: Home · Find · Queue · Schedule · More */
+/** Mobile-first 4-tab thumb-zone dock: Home · Activity · Search · Services. */
 export const PRIMARY_NAV: PrimaryNavItem[] = [
   {
     to: '/',
@@ -49,13 +49,31 @@ export const PRIMARY_NAV: PrimaryNavItem[] = [
     section: 'workspace',
   },
   {
-    to: '/search',
-    label: 'Find',
-    icon: Search,
+    to: '/queue',
+    label: 'Activity',
+    icon: ListVideo,
     end: false,
     shortcut: '2',
     mobileTab: true,
     section: 'workspace',
+  },
+  {
+    to: '/search',
+    label: 'Search',
+    icon: Search,
+    end: false,
+    shortcut: '3',
+    mobileTab: true,
+    section: 'workspace',
+  },
+  {
+    to: '/services',
+    label: 'Services',
+    icon: Server,
+    end: false,
+    mobileTab: true,
+    desktopHidden: true,
+    section: 'library',
   },
   {
     to: '/discover',
@@ -66,31 +84,12 @@ export const PRIMARY_NAV: PrimaryNavItem[] = [
     section: 'workspace',
   },
   {
-    to: '/queue',
-    label: 'Queue',
-    icon: ListVideo,
-    end: false,
-    shortcut: '3',
-    mobileTab: true,
-    section: 'workspace',
-  },
-  {
     to: '/calendar',
     label: 'Schedule',
     icon: CalendarDays,
     end: false,
     shortcut: '4',
-    mobileTab: true,
     section: 'workspace',
-  },
-  {
-    to: '/more',
-    label: 'More',
-    icon: MoreHorizontal,
-    end: false,
-    mobileTab: true,
-    desktopHidden: true,
-    section: 'library',
   },
   {
     to: '/requests',
@@ -195,9 +194,9 @@ export const RAIL_COLLAPSED_KEY = 'dasharr-rail-collapsed'
 
 export function routeMetaForPath(pathname: string): { title: string; subtitle: string } {
   if (pathname === '/') return { title: 'Home', subtitle: 'Media command center' }
-  if (pathname.startsWith('/search')) return { title: 'Find', subtitle: 'Search & discover' }
+  if (pathname.startsWith('/search')) return { title: 'Search', subtitle: 'Library & Seerr requests' }
   if (pathname.startsWith('/discover')) return { title: 'Discover', subtitle: 'Trending movies & series' }
-  if (pathname.startsWith('/queue')) return { title: 'Queue', subtitle: 'Active transfers & streams' }
+  if (pathname.startsWith('/queue')) return { title: 'Activity', subtitle: 'Unified download pipeline' }
   if (pathname.startsWith('/calendar')) return { title: 'Schedule', subtitle: 'Upcoming releases' }
   if (pathname.startsWith('/requests')) return { title: 'Requests', subtitle: 'Household approvals' }
   if (pathname.startsWith('/library')) return { title: 'Library', subtitle: 'Configured *arr catalog' }
@@ -205,12 +204,14 @@ export function routeMetaForPath(pathname: string): { title: string; subtitle: s
   if (pathname.startsWith('/history')) return { title: 'History', subtitle: 'Grabs & imports' }
   if (pathname.startsWith('/indexers')) return { title: 'Indexers', subtitle: 'Prowlarr release search' }
   if (pathname.startsWith('/subtitles')) return { title: 'Subtitles', subtitle: 'Bazarr missing subtitles' }
-  if (pathname.startsWith('/activity')) return { title: 'Activity', subtitle: 'Streams, history & stats' }
+  if (pathname.startsWith('/activity')) return { title: 'Streams', subtitle: 'Tautulli live streams & stats' }
   if (pathname.startsWith('/storage')) return { title: 'Storage', subtitle: 'Volumes & largest media' }
   if (pathname.startsWith('/manual-import')) return { title: 'Manual import', subtitle: 'Unmapped downloads' }
   if (pathname.startsWith('/service/')) return { title: 'Service', subtitle: 'Live control hub' }
   if (pathname.startsWith('/edit-home')) return { title: 'Edit desks', subtitle: 'Customize home widgets' }
   if (pathname.startsWith('/settings')) return { title: 'Settings', subtitle: 'Stack, theme & account' }
-  if (pathname.startsWith('/more')) return { title: 'More', subtitle: 'Tools, services & ops' }
-  return { title: 'Dasharr', subtitle: 'Signal desk' }
+  if (pathname.startsWith('/services') || pathname.startsWith('/more')) {
+    return { title: 'Services', subtitle: 'Connected stack, tools & ops' }
+  }
+  return { title: 'Dasharr', subtitle: 'Media command center' }
 }

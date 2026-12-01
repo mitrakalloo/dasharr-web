@@ -7,7 +7,7 @@ import type { SabQueue, SabQueueSlot } from '@/lib/services/sabnzbd'
 import type { TransmissionTorrent } from '@/lib/services/transmission'
 
 function guessReleaseGroup(name: string): string | undefined {
-  const match = name.match(/[-_.\[]([A-Za-z0-9]+)\]?$/)
+  const match = name.match(/[-_.]([A-Za-z0-9]+)\]?$/)
   const group = match?.[1]
   if (!group || group.length < 2 || group.length > 16) return undefined
   if (/^\d+$/.test(group)) return undefined
@@ -23,7 +23,22 @@ function qbitStatus(state: string): DemoQueueItem['status'] {
   return 'queued'
 }
 
+function qbitWarning(torrent: QbitTorrent): { kind?: 'stalled' | 'error'; message?: string } {
+  const lower = torrent.state.toLowerCase()
+  if (lower.includes('error') || lower.includes('missingfiles')) {
+    return { kind: 'error', message: `qBittorrent error (${torrent.state})` }
+  }
+  if (lower.includes('stalleddl') && torrent.progress < 1) {
+    return {
+      kind: 'stalled',
+      message: `Stalled torrent · ${torrent.num_seeds} seeds / ${torrent.num_leechs} peers`,
+    }
+  }
+  return {}
+}
+
 export function mapQbitTorrent(torrent: QbitTorrent, serviceId: string): DemoQueueItem {
+  const warning = qbitWarning(torrent)
   return {
     id: `qbit-${torrent.hash}`,
     title: torrent.name,
@@ -41,6 +56,13 @@ export function mapQbitTorrent(torrent: QbitTorrent, serviceId: string): DemoQue
     indexers: [],
     clientServiceId: serviceId,
     clientItemId: torrent.hash,
+    clientName: 'qBittorrent',
+    downloadHash: torrent.hash.toLowerCase(),
+    seeds: torrent.num_seeds,
+    peers: torrent.num_leechs,
+    uploadSpeed: torrent.upspeed > 0 ? formatSpeed(torrent.upspeed) : undefined,
+    warningKind: warning.kind,
+    warningMessage: warning.message,
     canPause: true,
     canRemove: true,
     canRetry: true,

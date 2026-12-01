@@ -1,13 +1,18 @@
 import { useState } from 'react'
-import { PlugZap, Server, Trash2 } from 'lucide-react'
+import { Pencil, Server, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 
+import { ConnectionTester } from '@/components/media/ConnectionTester'
+import {
+  diagnoseConnectionError,
+  type ConnectionTestState,
+} from '@/components/media/ConnectionTester.helpers'
 import { Badge } from '@/components/ui/Badge'
-import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { IconButton } from '@/components/ui/IconButton'
 import { Switch } from '@/components/ui/Switch'
+import { ServiceEditSheet } from '@/features/settings/ServiceEditSheet'
 import { probeService } from '@/lib/services/probe'
 import { serviceAccent } from '@/lib/serviceColors'
 import { useConfigStore } from '@/stores/configStore'
@@ -18,7 +23,8 @@ export function ServiceList() {
   const services = useConfigStore((s) => s.services)
   const removeService = useConfigStore((s) => s.removeService)
   const updateService = useConfigStore((s) => s.updateService)
-  const [testingId, setTestingId] = useState<string | null>(null)
+  const [tests, setTests] = useState<Record<string, ConnectionTestState>>({})
+  const [editing, setEditing] = useState<ServiceConfig | null>(null)
   const [confirmRemove, setConfirmRemove] = useState<ServiceConfig | null>(null)
 
   if (services.length === 0) {
@@ -27,23 +33,24 @@ export function ServiceList() {
         compact
         icon={<Server className="size-5" aria-hidden="true" />}
         title="No services configured yet"
-        description="Add Sonarr, Radarr, qBittorrent, Plex, or any supported service below."
+        description="Add Sonarr, Radarr, qBittorrent, Seerr, or any supported service below."
       />
     )
   }
 
-  async function handleTest(id: string) {
-    const service = services.find((item) => item.id === id)
-    if (!service) return
-
-    setTestingId(id)
+  async function handleTest(service: ServiceConfig) {
+    setTests((prev) => ({ ...prev, [service.id]: { status: 'loading' } }))
+    const started = performance.now()
     try {
       const version = await probeService(settings, service)
-      toast.success(`${service.name} · v${version}`)
+      const latencyMs = Math.max(1, Math.round(performance.now() - started))
+      setTests((prev) => ({ ...prev, [service.id]: { status: 'success', version, latencyMs } }))
+      toast.success(`${service.name} · v${version} (${latencyMs}ms)`)
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Unreachable')
-    } finally {
-      setTestingId(null)
+      const message = error instanceof Error ? error.message : 'Unreachable'
+      const hint = diagnoseConnectionError(message, service.baseUrl)
+      setTests((prev) => ({ ...prev, [service.id]: { status: 'error', message, hint } }))
+      toast.error(`${service.name}: ${message}`)
     }
   }
 
@@ -64,6 +71,7 @@ export function ServiceList() {
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         {services.map((service) => {
           const accent = serviceAccent(service.type)
+          const testState = tests[service.id] ?? { status: 'idle' }
           return (
             <article
               key={service.id}
@@ -72,7 +80,7 @@ export function ServiceList() {
               <div className="flex items-start justify-between gap-3">
                 <div className="flex min-w-0 items-start gap-3">
                   <span
-                    className="mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-xl"
+                    className="mt-0.5 inline-flex size-10 shrink-0 items-center justify-center rounded-xl"
                     style={{
                       backgroundColor: `color-mix(in srgb, ${accent} 16%, transparent)`,
                       color: accent,
@@ -82,19 +90,12 @@ export function ServiceList() {
                   </span>
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <h3 className="truncate text-sm font-semibold text-[var(--color-foreground)]">
-                        {service.name}
-                      </h3>
-                      <Badge color={accent}>
-                        {SERVICE_META[service.type]?.label ?? service.type}
-                      </Badge>
+                      <h3 className="truncate text-sm font-semibold text-[var(--color-foreground)]">{service.name}</h3>
+                      <Badge color={accent}>{SERVICE_META[service.type]?.label ?? service.type}</Badge>
                     </div>
-                    <p className="mt-1 truncate font-mono text-[11px] text-[var(--color-muted-foreground)]">
-                      {service.baseUrl}
-                    </p>
+                    <p className="mt-1 truncate font-mono text-[11px] text-[var(--color-muted-foreground)]">{service.baseUrl}</p>
                   </div>
                 </div>
-
                 <Switch
                   checked={service.enabled}
                   ariaLabel={`Toggle ${service.name}`}
@@ -106,34 +107,28 @@ export function ServiceList() {
                 />
               </div>
 
-              <div className="flex items-center justify-between gap-2 border-t border-[var(--color-hairline)] pt-3">
-                <Badge tone={service.enabled ? 'success' : 'neutral'} dot>
-                  {service.enabled ? 'Enabled' : 'Disabled'}
-                </Badge>
-                <div className="flex items-center gap-1.5">
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    loading={testingId === service.id}
-                    onClick={() => void handleTest(service.id)}
-                  >
-                    <PlugZap className="size-3.5" />
-                    Test
-                  </Button>
-                  <IconButton
-                    size="sm"
-                    label={`Remove ${service.name}`}
-                    tone="danger"
-                    onClick={() => setConfirmRemove(service)}
-                  >
-                    <Trash2 className="size-4" />
-                  </IconButton>
+              <div className="space-y-2.5 border-t border-[var(--color-hairline)] pt-3">
+                <div className="flex items-center justify-between gap-2">
+                  <Badge tone={service.enabled ? 'success' : 'neutral'} dot>
+                    {service.enabled ? 'Enabled' : 'Disabled'}
+                  </Badge>
+                  <div className="flex items-center gap-1">
+                    <IconButton label={`Edit ${service.name}`} onClick={() => setEditing(service)}>
+                      <Pencil className="size-4" />
+                    </IconButton>
+                    <IconButton label={`Remove ${service.name}`} tone="danger" onClick={() => setConfirmRemove(service)}>
+                      <Trash2 className="size-4" />
+                    </IconButton>
+                  </div>
                 </div>
+                <ConnectionTester compact label="Test" state={testState} onTest={() => void handleTest(service)} />
               </div>
             </article>
           )
         })}
       </div>
+
+      <ServiceEditSheet service={editing} onClose={() => setEditing(null)} />
 
       <ConfirmDialog
         open={Boolean(confirmRemove)}

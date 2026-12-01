@@ -6,7 +6,7 @@ import type { ServiceConfig } from '@/types/config'
 export type HealthState =
   | { status: 'idle' }
   | { status: 'loading' }
-  | { status: 'success'; label: string }
+  | { status: 'success'; label: string; latencyMs?: number }
   | { status: 'error'; error: string }
 
 type HealthPayload = {
@@ -34,16 +34,18 @@ export function useServiceHealth(services: ServiceConfig[]) {
     setHealth(loading)
 
     async function run() {
+      const started = performance.now()
       try {
         const payload = await apiJson<HealthPayload>('/api/services/health')
         if (cancelled) return
+        const latencyMs = Math.max(1, Math.round(performance.now() - started))
         const next: Record<string, HealthState> = {}
         for (const service of services) {
           const row = payload.services.find((item) => item.id === service.id)
           if (!row) {
             next[service.id] = { status: 'error', error: 'Missing' }
           } else if (row.status === 'success') {
-            next[service.id] = { status: 'success', label: `v${row.version ?? 'ok'}` }
+            next[service.id] = { status: 'success', label: `v${row.version ?? 'ok'}`, latencyMs }
           } else {
             next[service.id] = { status: 'error', error: row.error ?? 'Unreachable' }
           }
