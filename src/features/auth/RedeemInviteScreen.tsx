@@ -52,14 +52,30 @@ export function RedeemInviteScreen({ onDone, onBack }: RedeemInviteScreenProps) 
       <form onSubmit={handleSubmit} className="space-y-3.5">
         <Input
           label="Invite token"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          enterKeyHint="next"
           value={token}
           onChange={(event) => setToken(event.target.value)}
           required
         />
-        <Input label="Name" value={name} onChange={(event) => setName(event.target.value)} required />
+        <Input
+          label="Name"
+          autoComplete="name"
+          enterKeyHint="next"
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          required
+        />
         <Input
           label="Email"
           type="email"
+          autoComplete="email"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          enterKeyHint="next"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           required
@@ -67,6 +83,8 @@ export function RedeemInviteScreen({ onDone, onBack }: RedeemInviteScreenProps) 
         <Input
           label="Password (12+ chars)"
           type="password"
+          autoComplete="new-password"
+          enterKeyHint="done"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
           required

@@ -17,7 +17,7 @@ export function BottomTabBar({ queueBadge, requestsBadge }: BottomTabBarProps) {
   return (
     <nav
       aria-label="Primary"
-      className="shrink-0 px-3 pb-[max(10px,env(safe-area-inset-bottom,0px))] pt-1.5 lg:hidden"
+      className="shrink-0 pl-[max(0.75rem,env(safe-area-inset-left,0px))] pr-[max(0.75rem,env(safe-area-inset-right,0px))] pb-[max(10px,env(safe-area-inset-bottom,0px))] pt-1.5 lg:hidden"
     >
       <div
         className="glass mx-auto max-w-md overflow-hidden"
@@ -42,7 +42,7 @@ export function BottomTabBar({ queueBadge, requestsBadge }: BottomTabBarProps) {
                   to={to}
                   end={end}
                   className={cn(
-                    'relative flex min-h-[var(--tap)] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-full px-1 text-[10px] font-medium tracking-wide transition-colors active:scale-[0.95]',
+                    'relative flex min-h-[var(--tap)] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-full px-1 text-[10px] font-medium tracking-wide transition-[transform,color] duration-[var(--duration-fast)] ease-[var(--ease-out-expo)] active:scale-[0.95]',
                     active
                       ? 'text-[var(--color-primary)]'
                       : 'text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]',

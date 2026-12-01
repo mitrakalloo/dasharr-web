@@ -39,7 +39,7 @@ export function TopBar({
   return (
     <header
       className={cn(
-        'z-30 shrink-0 border-b px-4 pt-[env(safe-area-inset-top,0px)] transition-[border-color,background-color,backdrop-filter] duration-300 ease-[var(--ease-out-expo)] sm:px-6 lg:px-8',
+        'z-30 shrink-0 border-b pl-[max(1rem,env(safe-area-inset-left,0px))] pr-[max(1rem,env(safe-area-inset-right,0px))] pt-[env(safe-area-inset-top,0px)] transition-[border-color,background-color,backdrop-filter] duration-300 ease-[var(--ease-out-expo)] sm:pl-[max(1.5rem,env(safe-area-inset-left,0px))] sm:pr-[max(1.5rem,env(safe-area-inset-right,0px))] lg:px-8',
         scrolled
           ? 'border-[var(--color-hairline)] bg-[var(--color-surface-header)] backdrop-blur-2xl'
           : 'border-transparent bg-transparent',
@@ -136,7 +136,7 @@ export function TopBar({
         <Link
           to="/settings"
           aria-label="Settings"
-          className="inline-flex size-[var(--tap)] items-center justify-center rounded-[var(--radius-md)] text-[var(--color-muted-foreground)] transition-colors hover:bg-[var(--color-hover)] hover:text-[var(--color-foreground)] active:scale-95 lg:hidden"
+          className="inline-flex size-[var(--tap)] items-center justify-center rounded-[var(--radius-md)] text-[var(--color-muted-foreground)] transition-[transform,background-color,color] duration-[var(--duration-fast)] ease-[var(--ease-out-expo)] hover:bg-[var(--color-hover)] hover:text-[var(--color-foreground)] active:scale-95 lg:hidden"
         >
           <Settings className="size-5" />
         </Link>

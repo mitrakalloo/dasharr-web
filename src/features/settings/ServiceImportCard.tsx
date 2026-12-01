@@ -71,6 +71,10 @@ export function ServiceImportCard() {
       </div>
       <Input
         label="Deep link or JSON"
+        autoCapitalize="none"
+        autoCorrect="off"
+        spellCheck={false}
+        enterKeyHint="done"
         value={raw}
         onChange={(event) => setRaw(event.target.value)}
         onClear={() => setRaw('')}

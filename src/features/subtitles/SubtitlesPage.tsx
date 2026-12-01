@@ -163,8 +163,11 @@ export function SubtitlesPage() {
               ]}
             />
             <Input
+              type="search"
+              enterKeyHint="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
+              onClear={() => setQuery('')}
               placeholder="Filter missing subtitles…"
               leadingIcon={<Search className="size-4" aria-hidden />}
               wrapperClassName="flex-1"

@@ -25,14 +25,14 @@ export function SubpageHeader({
   trailing,
 }: SubpageHeaderProps) {
   return (
-    <header className="sticky top-0 z-30 border-b border-[var(--color-hairline)] bg-[var(--color-surface-header)] px-4 pt-[max(6px,env(safe-area-inset-top,0px))] backdrop-blur-2xl sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-30 border-b border-[var(--color-hairline)] bg-[var(--color-surface-header)] pl-[max(1rem,env(safe-area-inset-left,0px))] pr-[max(1rem,env(safe-area-inset-right,0px))] pt-[max(6px,env(safe-area-inset-top,0px))] backdrop-blur-2xl sm:pl-[max(1.5rem,env(safe-area-inset-left,0px))] sm:pr-[max(1.5rem,env(safe-area-inset-right,0px))] lg:px-8">
       <div className="mx-auto flex min-h-14 max-w-[var(--content-max)] items-center gap-2.5 py-2">
         {onBack ? (
           <button
             type="button"
             aria-label="Back"
             onClick={onBack}
-            className="inline-flex size-[var(--tap)] shrink-0 cursor-pointer items-center justify-center rounded-[var(--radius-md)] text-[var(--color-muted-foreground)] transition-colors hover:bg-[var(--color-hover)] hover:text-[var(--color-foreground)] active:scale-95"
+            className="inline-flex size-[var(--tap)] shrink-0 cursor-pointer items-center justify-center rounded-[var(--radius-md)] text-[var(--color-muted-foreground)] transition-[transform,background-color,color] duration-[var(--duration-fast)] ease-[var(--ease-out-expo)] hover:bg-[var(--color-hover)] hover:text-[var(--color-foreground)] active:scale-95"
           >
             <ArrowLeft className="size-5" />
           </button>
@@ -40,7 +40,7 @@ export function SubpageHeader({
           <Link
             to={backTo}
             aria-label="Back"
-            className="inline-flex size-[var(--tap)] shrink-0 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-muted-foreground)] transition-colors hover:bg-[var(--color-hover)] hover:text-[var(--color-foreground)] active:scale-95"
+            className="inline-flex size-[var(--tap)] shrink-0 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-muted-foreground)] transition-[transform,background-color,color] duration-[var(--duration-fast)] ease-[var(--ease-out-expo)] hover:bg-[var(--color-hover)] hover:text-[var(--color-foreground)] active:scale-95"
           >
             <ArrowLeft className="size-5" />
           </Link>

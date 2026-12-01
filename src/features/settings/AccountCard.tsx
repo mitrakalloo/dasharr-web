@@ -116,6 +116,8 @@ export function AccountCard() {
           <Input
             label="Current password"
             type="password"
+            autoComplete="current-password"
+            enterKeyHint="next"
             value={currentPassword}
             onChange={(event) => setCurrentPassword(event.target.value)}
             required
@@ -123,6 +125,8 @@ export function AccountCard() {
           <Input
             label="New password (12+ chars)"
             type="password"
+            autoComplete="new-password"
+            enterKeyHint="done"
             value={newPassword}
             onChange={(event) => setNewPassword(event.target.value)}
             required

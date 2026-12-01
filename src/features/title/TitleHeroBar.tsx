@@ -23,7 +23,7 @@ export function TitleHeroBar({
   const titleY = useTransform(scrollY, [72, 130], [6, 0])
 
   return (
-    <div className="sticky top-0 z-30 pt-[max(8px,env(safe-area-inset-top))]">
+    <div className="sticky top-0 z-30 pt-[max(8px,env(safe-area-inset-top,0px))]">
       <motion.div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 border-b border-[var(--color-hairline)] bg-[var(--color-surface-header)] backdrop-blur-xl"

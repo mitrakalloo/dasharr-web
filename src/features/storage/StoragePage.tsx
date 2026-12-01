@@ -228,8 +228,11 @@ export function StoragePage() {
 
             <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
               <Input
+                type="search"
+                enterKeyHint="search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
+                onClear={() => setQuery('')}
                 placeholder="Filter media by title…"
                 leadingIcon={<Search className="size-4" aria-hidden />}
                 wrapperClassName="flex-1"

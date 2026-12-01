@@ -59,7 +59,7 @@ export function AuditCard() {
       ) : events.length === 0 ? (
         <p className="text-sm text-[var(--color-muted-foreground)]">No events recorded yet.</p>
       ) : (
-        <ul className="custom-scrollbar max-h-64 space-y-2 overflow-y-auto pr-1 text-xs">
+        <ul className="custom-scrollbar max-h-64 space-y-2 overflow-y-auto overscroll-contain pr-1 text-xs">
           {events.map((event) => (
             <li
               key={event.id}

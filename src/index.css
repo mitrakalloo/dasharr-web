@@ -1,5 +1,13 @@
 @import "tailwindcss";
 
+@custom-variant hover {
+  &:hover {
+    @media (hover: hover) and (pointer: fine) {
+      @slot;
+    }
+  }
+}
+
 :root {
   /* Signal Desk — obsidian command surface (Dark default) */
   --color-background: #06080d;
@@ -120,6 +128,12 @@
   box-sizing: border-box;
 }
 
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 html,
 body,
 #root {
@@ -136,8 +150,6 @@ body {
   position: relative;
   height: 100dvh;
   touch-action: manipulation;
-  -webkit-text-size-adjust: 100%;
-  text-size-adjust: 100%;
 }
 
 /* Subtle atmospheric command-surface lighting */
@@ -162,7 +174,24 @@ body::before {
 
 button {
   font: inherit;
+}
+
+button,
+a,
+[role="button"],
+[role="tab"],
+[role="switch"] {
   touch-action: manipulation;
+}
+
+button,
+[role="button"],
+[role="tab"],
+[role="switch"],
+nav a {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 input,
@@ -171,6 +200,11 @@ textarea {
   font: inherit;
   font-size: 16px;
   touch-action: manipulation;
+}
+
+input[type="search"]::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
 }
 
 :focus-visible {
@@ -240,8 +274,10 @@ h3,
     transform var(--duration-fast) var(--ease-out-expo);
 }
 
-.surface-interactive:hover {
-  background-color: var(--color-hover);
+@media (hover: hover) and (pointer: fine) {
+  .surface-interactive:hover {
+    background-color: var(--color-hover);
+  }
 }
 
 .surface-interactive:active {
@@ -253,21 +289,24 @@ h3,
   margin-inline: auto;
   width: 100%;
   max-width: var(--content-max);
-  padding-inline: 1rem;
+  padding-left: max(1rem, env(safe-area-inset-left, 0px));
+  padding-right: max(1rem, env(safe-area-inset-right, 0px));
   padding-top: 1rem;
   padding-bottom: 1.5rem;
 }
 
 @media (min-width: 640px) {
   .page-pad {
-    padding-inline: 1.5rem;
+    padding-left: max(1.5rem, env(safe-area-inset-left, 0px));
+    padding-right: max(1.5rem, env(safe-area-inset-right, 0px));
     padding-top: 1.25rem;
   }
 }
 
 @media (min-width: 1024px) {
   .page-pad {
-    padding-inline: 2rem;
+    padding-left: max(2rem, env(safe-area-inset-left, 0px));
+    padding-right: max(2rem, env(safe-area-inset-right, 0px));
     padding-top: 1.5rem;
     padding-bottom: 2.5rem;
   }
@@ -303,8 +342,10 @@ h3,
     background: var(--color-border);
   }
 
-  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: var(--color-border-strong);
+  @media (hover: hover) and (pointer: fine) {
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: var(--color-border-strong);
+    }
   }
 }
 
@@ -439,14 +480,17 @@ h3,
 .auth-canvas {
   position: relative;
   isolation: isolate;
-  min-height: 100dvh;
-  overflow: hidden;
+  height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   background: var(--color-background);
 }
 
 .auth-canvas::before {
   content: "";
-  position: absolute;
+  pointer-events: none;
+  position: fixed;
   inset: -20%;
   z-index: 0;
   background:
@@ -458,7 +502,8 @@ h3,
 
 .auth-canvas::after {
   content: "";
-  position: absolute;
+  pointer-events: none;
+  position: fixed;
   inset: 0;
   z-index: 0;
   background-image:

@@ -30,9 +30,19 @@ function PrefsEffects({ onResolvedTheme }: { onResolvedTheme: (theme: 'dark' | '
       root.dataset.theme = resolved
       root.style.colorScheme = resolved
       onResolvedTheme(resolved)
-      const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
-      if (meta) {
-        meta.content = light ? '#f4f6fa' : '#06080d'
+      const lightMeta = document.querySelector<HTMLMetaElement>(
+        'meta[name="theme-color"][media*="light"]',
+      )
+      const darkMeta = document.querySelector<HTMLMetaElement>(
+        'meta[name="theme-color"][media*="dark"]',
+      )
+      if (experience.themePreference === 'system') {
+        if (lightMeta) lightMeta.content = '#f4f6fa'
+        if (darkMeta) darkMeta.content = '#06080d'
+      } else {
+        const color = light ? '#f4f6fa' : '#06080d'
+        if (lightMeta) lightMeta.content = color
+        if (darkMeta) darkMeta.content = color
       }
     }
     apply()
@@ -58,6 +68,12 @@ export function App() {
         theme={resolvedTheme}
         richColors
         position="bottom-right"
+        mobileOffset={{
+          bottom: 'calc(5.5rem + env(safe-area-inset-bottom, 0px))',
+          top: 'calc(1rem + env(safe-area-inset-top, 0px))',
+          left: 'max(1rem, env(safe-area-inset-left, 0px))',
+          right: 'max(1rem, env(safe-area-inset-right, 0px))',
+        }}
         toastOptions={{
           className:
             '!rounded-[var(--radius-lg)] !border !border-[var(--color-border)] !bg-[var(--color-card)] !text-[var(--color-foreground)] !shadow-[var(--elevation-float)] !backdrop-blur-xl',

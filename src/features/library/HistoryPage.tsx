@@ -73,6 +73,8 @@ export function HistoryPage() {
       {history.hasSources ? (
         <div className="grid gap-3 sm:grid-cols-3">
           <Input
+            type="search"
+            enterKeyHint="search"
             label="Search"
             leadingIcon={<Search className="size-4" />}
             value={query}

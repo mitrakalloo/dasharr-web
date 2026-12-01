@@ -75,7 +75,7 @@ export function Input({
               event.preventDefault()
               onClear?.()
             }}
-            className="absolute right-2 inline-flex size-8 cursor-pointer items-center justify-center rounded-[var(--radius-sm)] text-[var(--color-muted-foreground)] transition-colors hover:bg-[var(--color-hover)] hover:text-[var(--color-foreground)]"
+            className="absolute right-2 inline-flex size-8 cursor-pointer items-center justify-center rounded-[var(--radius-sm)] text-[var(--color-muted-foreground)] transition-[transform,background-color,color] duration-[var(--duration-fast)] ease-[var(--ease-out-expo)] hover:bg-[var(--color-hover)] hover:text-[var(--color-foreground)] active:scale-95"
           >
             <X className="size-4" />
           </button>
@@ -87,7 +87,7 @@ export function Input({
               event.preventDefault()
               setRevealed((prev) => !prev)
             }}
-            className="absolute right-2 inline-flex size-8 cursor-pointer items-center justify-center rounded-[var(--radius-sm)] text-[var(--color-muted-foreground)] transition-colors hover:bg-[var(--color-hover)] hover:text-[var(--color-foreground)]"
+            className="absolute right-2 inline-flex size-8 cursor-pointer items-center justify-center rounded-[var(--radius-sm)] text-[var(--color-muted-foreground)] transition-[transform,background-color,color] duration-[var(--duration-fast)] ease-[var(--ease-out-expo)] hover:bg-[var(--color-hover)] hover:text-[var(--color-foreground)] active:scale-95"
           >
             {revealed ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
           </button>

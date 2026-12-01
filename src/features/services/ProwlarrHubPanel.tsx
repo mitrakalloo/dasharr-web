@@ -95,8 +95,11 @@ export function ProwlarrHubPanel({ service }: ProwlarrHubPanelProps) {
       />
 
       <Input
+        type="search"
+        enterKeyHint="search"
         value={query}
         onChange={(event) => setQuery(event.target.value)}
+        onClear={() => setQuery('')}
         placeholder="Filter indexers…"
         leadingIcon={<Search className="size-4" aria-hidden />}
       />

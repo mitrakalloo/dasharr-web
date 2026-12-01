@@ -33,7 +33,7 @@ export function ServiceStatusCard({
   return (
     <Tooltip
       label={`${service.name} · ${service.detail}`}
-      className="block w-full min-w-[164px] lg:min-w-0"
+      className="block w-full min-w-[164px] shrink-0 snap-start sm:shrink lg:min-w-0"
     >
       <motion.button
         type="button"

@@ -1,4 +1,4 @@
-import { AnimatePresence, motion, type PanInfo, useReducedMotion } from 'motion/react'
+import { AnimatePresence, motion, type PanInfo, useDragControls, useReducedMotion } from 'motion/react'
 import { useEffect } from 'react'
 import { X } from 'lucide-react'
 
@@ -33,10 +33,12 @@ export function BottomSheet({
 }: BottomSheetProps) {
   const reduced = useReducedMotion()
   const isDesktop = useIsDesktop()
+  const dragControls = useDragControls()
   const registerOpen = useSheetStore((state) => state.open)
   const registerClose = useSheetStore((state) => state.close)
   const asDrawer = isDesktop && desktop === 'drawer'
   const asModal = isDesktop && desktop === 'modal'
+  const canDrag = !reduced && !isDesktop
 
   useEffect(() => {
     if (!open) return
@@ -58,6 +60,13 @@ export function BottomSheet({
   }
 
   const sizeClass = size === 'lg' ? 'md:max-w-2xl' : 'md:max-w-lg'
+  const motionStates = reduced
+    ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } }
+    : asDrawer
+      ? { initial: { x: '100%' }, animate: { x: 0 }, exit: { x: '100%' } }
+      : asModal
+        ? { initial: { opacity: 0, y: 18, scale: 0.97 }, animate: { opacity: 1, y: 0, scale: 1 }, exit: { opacity: 0, y: 12, scale: 0.97 } }
+        : { initial: { y: '100%' }, animate: { y: 0 }, exit: { y: '100%' } }
 
   return (
     <AnimatePresence>
@@ -91,56 +100,41 @@ export function BottomSheet({
                     sizeClass,
                   ),
             )}
-            initial={
-              reduced
-                ? { opacity: 0 }
-                : asDrawer
-                  ? { x: '100%' }
-                  : asModal
-                    ? { opacity: 0, y: 18, scale: 0.97 }
-                    : { y: '100%' }
-            }
-            animate={
-              reduced
-                ? { opacity: 1 }
-                : asDrawer
-                  ? { x: 0 }
-                  : asModal
-                    ? { opacity: 1, y: 0, scale: 1 }
-                    : { y: 0 }
-            }
-            exit={
-              reduced
-                ? { opacity: 0 }
-                : asDrawer
-                  ? { x: '100%' }
-                  : asModal
-                    ? { opacity: 0, y: 12, scale: 0.97 }
-                    : { y: '100%' }
-            }
+            initial={motionStates.initial}
+            animate={motionStates.animate}
+            exit={motionStates.exit}
             transition={spring}
-            drag={!reduced && !isDesktop ? 'y' : false}
+            drag={canDrag ? 'y' : false}
+            dragControls={dragControls}
+            dragListener={false}
             dragConstraints={{ top: 0, bottom: 0 }}
             dragElastic={{ top: 0.05, bottom: 0.55 }}
             onDragEnd={handleDragEnd}
           >
-            <div className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-[var(--color-handle)] md:hidden" />
-            <div className="flex items-center justify-between gap-3 border-b border-[var(--color-hairline)] px-5 py-3.5">
-              <div className="min-w-0">
-                <h2 className="font-display truncate text-base font-semibold tracking-tight">
-                  {title}
-                </h2>
-                {subtitle ? (
-                  <p className="mt-0.5 truncate text-xs text-[var(--color-muted-foreground)]">
-                    {subtitle}
-                  </p>
-                ) : null}
+            <div
+              onPointerDown={(event) => {
+                if (canDrag) dragControls.start(event)
+              }}
+              className="shrink-0 touch-pan-x select-none"
+            >
+              <div className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-[var(--color-handle)] md:hidden" />
+              <div className="flex items-center justify-between gap-3 border-b border-[var(--color-hairline)] px-5 py-3.5">
+                <div className="min-w-0">
+                  <h2 className="font-display truncate text-base font-semibold tracking-tight">
+                    {title}
+                  </h2>
+                  {subtitle ? (
+                    <p className="mt-0.5 truncate text-xs text-[var(--color-muted-foreground)]">
+                      {subtitle}
+                    </p>
+                  ) : null}
+                </div>
+                <IconButton label="Close" size="sm" onClick={onClose}>
+                  <X className="size-4" />
+                </IconButton>
               </div>
-              <IconButton label="Close" size="sm" onClick={onClose}>
-                <X className="size-4" />
-              </IconButton>
             </div>
-            <div className="custom-scrollbar overflow-y-auto px-5 pb-[calc(20px+env(safe-area-inset-bottom,0px))] pt-4">
+            <div className="custom-scrollbar overflow-y-auto overscroll-contain px-5 pb-[calc(20px+env(safe-area-inset-bottom,0px))] pt-4">
               {children}
             </div>
           </motion.div>

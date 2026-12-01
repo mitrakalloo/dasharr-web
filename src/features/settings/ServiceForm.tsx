@@ -43,18 +43,33 @@ export function ServiceForm() {
         <Input
           wrapperClassName="md:col-span-2"
           label="Base URL"
+          type="url"
+          inputMode="url"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
           value={form.baseUrl}
           onChange={(e) => form.setBaseUrl(e.target.value)}
           placeholder="http://192.168.1.10:8989"
         />
         <Input
           label="Local URL (optional)"
+          type="url"
+          inputMode="url"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
           value={form.localUrl}
           onChange={(e) => form.setLocalUrl(e.target.value)}
           placeholder="http://192.168.1.10:8989"
         />
         <Input
           label="Remote URL (optional)"
+          type="url"
+          inputMode="url"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
           value={form.remoteUrl}
           onChange={(e) => form.setRemoteUrl(e.target.value)}
           placeholder="https://sonarr.example.com"
@@ -77,6 +92,9 @@ export function ServiceForm() {
             wrapperClassName="md:col-span-2"
             label={form.type === 'deluge' ? 'Web password' : 'API key'}
             type="password"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
             value={form.apiKey}
             onChange={(e) => form.setApiKey(e.target.value)}
             placeholder="Paste API key or token"
@@ -86,6 +104,9 @@ export function ServiceForm() {
           <>
             <Input
               label="Username"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
               value={form.username}
               onChange={(e) => form.setUsername(e.target.value)}
             />

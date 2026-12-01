@@ -56,7 +56,7 @@ export function SegmentedControl<T extends string>({
                 aria-selected={active}
                 onClick={() => onChange(option.value)}
                 className={cn(
-                  'relative inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-[var(--radius-md)] font-medium tracking-tight transition-colors active:scale-[0.97]',
+                  'relative inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-[var(--radius-md)] font-medium tracking-tight transition-[transform,color] duration-[var(--duration-fast)] ease-[var(--ease-out-expo)] active:scale-[0.97]',
                   size === 'sm' ? 'min-h-8 px-3 text-xs' : 'min-h-9 px-3.5 text-sm',
                   active
                     ? 'text-[var(--color-foreground)]'
@@ -91,7 +91,7 @@ export function SegmentedControl<T extends string>({
         role="tablist"
         aria-label={ariaLabel}
         className={cn(
-          'no-scrollbar flex items-center gap-1.5 overflow-x-auto py-0.5',
+          'no-scrollbar flex items-center gap-1.5 overflow-x-auto overscroll-x-contain py-0.5',
           bleedMobile && '-mx-4 px-4 sm:mx-0 sm:px-0',
           className,
         )}
@@ -106,7 +106,7 @@ export function SegmentedControl<T extends string>({
               aria-selected={active}
               onClick={() => onChange(option.value)}
               className={cn(
-                'relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border font-medium tracking-tight transition-colors active:scale-[0.96]',
+                'relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border font-medium tracking-tight transition-[transform,color,border-color] duration-[var(--duration-fast)] ease-[var(--ease-out-expo)] active:scale-[0.96]',
                 size === 'sm' ? 'min-h-8 px-3 text-xs' : 'min-h-9 px-3.5 text-sm',
                 active
                   ? 'border-transparent text-[var(--color-on-primary-container)]'

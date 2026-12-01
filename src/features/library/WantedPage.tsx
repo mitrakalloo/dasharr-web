@@ -189,6 +189,8 @@ export function WantedPage() {
             ]}
           />
           <Input
+            type="search"
+            enterKeyHint="search"
             leadingIcon={<Search className="size-4" />}
             value={query}
             onChange={(event) => setQuery(event.target.value)}

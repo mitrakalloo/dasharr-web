@@ -31,7 +31,7 @@ export function CalendarStripDay({
       aria-label={`${dateKey}${events.length ? `, ${events.length} releases` : ''}`}
       onClick={() => onSelect(dateKey)}
       className={cn(
-        'flex w-14 shrink-0 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-[var(--radius-xl)] border px-1 py-2.5 transition-all active:scale-95',
+        'flex w-14 shrink-0 snap-start cursor-pointer flex-col items-center justify-center gap-1.5 rounded-[var(--radius-xl)] border px-1 py-2.5 transition-[transform,background-color,border-color,color] duration-[var(--duration-fast)] ease-[var(--ease-out-expo)] active:scale-95',
         selected &&
           'border-[var(--color-primary)] bg-[var(--color-primary)] text-[var(--color-on-primary)] shadow-[var(--elevation-glow)]',
         !selected &&

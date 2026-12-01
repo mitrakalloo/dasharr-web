@@ -20,7 +20,7 @@ export function TitleSeasons({
   return (
     <section className="space-y-3">
       <SectionHeader title="Seasons" count={seasons.length} />
-      <div className="no-scrollbar -mx-4 flex gap-2.5 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
+      <div className="no-scrollbar -mx-4 flex snap-x snap-proximity scroll-px-4 gap-2.5 overflow-x-auto overscroll-x-contain px-4 sm:mx-0 sm:snap-none sm:scroll-px-0 sm:flex-wrap sm:px-0">
         {seasons.map((season) => {
           const active = season.seasonNumber === selected
           const ratio =
@@ -32,7 +32,7 @@ export function TitleSeasons({
             <div
               key={season.seasonNumber}
               className={cn(
-                'relative flex min-h-[var(--tap)] min-w-[144px] shrink-0 flex-col rounded-[var(--radius-xl)] border px-3.5 py-2.5 text-left transition',
+                'relative flex min-h-[var(--tap)] min-w-[144px] shrink-0 snap-start flex-col rounded-[var(--radius-xl)] border px-3.5 py-2.5 text-left transition',
                 active
                   ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-[var(--color-primary-foreground)] shadow-[var(--elevation-sm)]'
                   : 'border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-foreground)] hover:bg-[var(--color-hover)]',

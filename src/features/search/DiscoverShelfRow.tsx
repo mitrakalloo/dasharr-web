@@ -14,7 +14,7 @@ export function DiscoverShelfRow({ title, items, onSelect }: DiscoverShelfRowPro
   return (
     <section className="space-y-3">
       <SectionHeader title={title} count={items.length} />
-      <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
+      <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto overscroll-x-contain px-4 pb-1 sm:mx-0 sm:scroll-px-0 sm:px-0">
         {items.map((item, index) => (
           <motion.button
             key={item.id}
@@ -23,7 +23,7 @@ export function DiscoverShelfRow({ title, items, onSelect }: DiscoverShelfRowPro
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: Math.min(index, 10) * 0.02, duration: 0.28 }}
             onClick={() => onSelect(item)}
-            className="group w-[118px] shrink-0 cursor-pointer text-left transition active:scale-[0.97] sm:w-[136px] lg:w-[148px]"
+            className="group w-[118px] shrink-0 snap-start cursor-pointer text-left transition-transform duration-[var(--duration-fast)] ease-[var(--ease-out-expo)] active:scale-[0.97] sm:w-[136px] lg:w-[148px]"
           >
             <div className="relative aspect-[2/3] overflow-hidden rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-card)] shadow-[var(--elevation-sm)] transition-all duration-300 group-hover:border-[var(--color-border-strong)] group-hover:shadow-[var(--elevation-md)]">
               {item.poster ? (

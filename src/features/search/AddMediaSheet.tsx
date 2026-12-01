@@ -36,6 +36,8 @@ export function AddMediaSheet({ open, onClose }: AddMediaSheetProps) {
         size="lg"
       >
         <Input
+          type="search"
+          enterKeyHint="search"
           leadingIcon={<Search className="size-4" />}
           placeholder="Show, movie, or album…"
           value={query}

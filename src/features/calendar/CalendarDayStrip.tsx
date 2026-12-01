@@ -63,7 +63,7 @@ export function CalendarDayStrip({
 
       <div
         ref={scrollerRef}
-        className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1"
+        className="no-scrollbar -mx-1 flex snap-x snap-proximity scroll-px-1 gap-2 overflow-x-auto overscroll-x-contain px-1 pb-1"
       >
         {days.map((date) => {
           const dateKey = toDateKey(date)

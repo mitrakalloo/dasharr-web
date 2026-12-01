@@ -154,7 +154,7 @@ export function SideNavRail({
       <LayoutGroup id="side-nav">
         <nav
           aria-label="Primary"
-          className="custom-scrollbar flex flex-1 flex-col gap-5 overflow-y-auto px-2.5 py-4"
+          className="custom-scrollbar flex flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-2.5 py-4"
         >
           <div className="space-y-1">
             {!collapsed ? (

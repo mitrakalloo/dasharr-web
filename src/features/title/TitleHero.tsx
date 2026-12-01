@@ -67,7 +67,7 @@ export function TitleHero({ title, scrollY }: TitleHeroProps) {
         }}
       />
 
-      <div className="relative mx-auto max-w-[var(--content-max)] px-4 pb-6 pt-[calc(58px+max(12px,env(safe-area-inset-top)))] sm:px-6 lg:px-8">
+      <div className="relative mx-auto max-w-[var(--content-max)] px-4 pb-6 pt-[calc(58px+max(12px,env(safe-area-inset-top,0px)))] sm:px-6 lg:px-8">
         <div className="flex items-end gap-4 sm:gap-6">
           <motion.div style={{ y: posterY, opacity: posterOpacity }} className="shrink-0">
             <PosterThumb

@@ -74,13 +74,13 @@ export function ShortcutsModal({ open, onClose }: ShortcutsModalProps) {
                 type="button"
                 onClick={onClose}
                 aria-label="Close"
-                className="inline-flex size-9 cursor-pointer items-center justify-center rounded-[var(--radius-md)] text-[var(--color-muted-foreground)] transition-colors hover:bg-[var(--color-hover)] hover:text-[var(--color-foreground)]"
+                className="inline-flex size-9 cursor-pointer items-center justify-center rounded-[var(--radius-md)] text-[var(--color-muted-foreground)] transition-[transform,background-color,color] duration-[var(--duration-fast)] ease-[var(--ease-out-expo)] hover:bg-[var(--color-hover)] hover:text-[var(--color-foreground)] active:scale-95"
               >
                 <X className="size-4" />
               </button>
             </div>
 
-            <div className="custom-scrollbar space-y-5 overflow-y-auto p-5">
+            <div className="custom-scrollbar space-y-5 overflow-y-auto overscroll-contain p-5">
               <section className="space-y-2">
                 <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-muted-foreground)]">
                   Global

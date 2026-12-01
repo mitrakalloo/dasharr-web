@@ -326,7 +326,7 @@ export function CommandPalette({
   return (
     <AnimatePresence>
       {open ? (
-        <div className="fixed inset-0 z-[60] flex items-start justify-center px-4 pt-[10vh] sm:pt-[14vh]">
+        <div className="fixed inset-0 z-[60] flex items-start justify-center px-4 pt-[max(10dvh,calc(1rem+env(safe-area-inset-top,0px)))] sm:pt-[14dvh]">
           <motion.button
             type="button"
             aria-label="Dismiss"
@@ -353,6 +353,7 @@ export function CommandPalette({
                 <Command.Input
                   value={query}
                   onValueChange={setQuery}
+                  enterKeyHint="search"
                   placeholder="Jump to a title, page, service, or action…"
                   className="h-13 w-full bg-transparent text-base text-[var(--color-foreground)] outline-none placeholder:text-[var(--color-placeholder)]"
                   autoFocus
@@ -361,7 +362,7 @@ export function CommandPalette({
                   ESC
                 </kbd>
               </div>
-              <Command.List className="custom-scrollbar max-h-96 overflow-y-auto p-2">
+              <Command.List className="custom-scrollbar max-h-96 overflow-y-auto overscroll-contain p-2">
                 <Command.Empty className="px-4 py-8 text-center text-sm text-[var(--color-muted-foreground)]">
                   No matching commands or titles
                 </Command.Empty>

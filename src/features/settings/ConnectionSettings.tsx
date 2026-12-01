@@ -31,6 +31,11 @@ export function ConnectionSettings() {
         />
         <Input
           label="Proxy URL"
+          type="url"
+          inputMode="url"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
           value={settings.proxyUrl}
           onChange={(event) => updateSettings({ proxyUrl: event.target.value })}
           hint="Default /api/proxy when running Dasharr’s server"
@@ -39,6 +44,9 @@ export function ConnectionSettings() {
           <Input
             label="Proxy secret"
             type="password"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
             value={settings.proxySecret}
             onChange={(event) => updateSettings({ proxySecret: event.target.value })}
             hint="Must match PROXY_SECRET on the server if set"

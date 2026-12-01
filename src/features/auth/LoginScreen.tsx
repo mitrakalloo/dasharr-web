@@ -70,6 +70,10 @@ export function LoginScreen({ onDone, onRedeemInvite }: LoginScreenProps) {
           label="Email"
           type="email"
           autoComplete="email"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          enterKeyHint="next"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           required
@@ -78,6 +82,7 @@ export function LoginScreen({ onDone, onRedeemInvite }: LoginScreenProps) {
           label="Password"
           type="password"
           autoComplete="current-password"
+          enterKeyHint="go"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
           required

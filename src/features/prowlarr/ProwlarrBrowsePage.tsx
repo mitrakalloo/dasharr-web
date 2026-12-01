@@ -106,6 +106,8 @@ export function ProwlarrBrowsePage() {
 
       <form onSubmit={(event) => void handleSearch(event)} className="flex flex-wrap gap-2 sm:flex-nowrap">
         <Input
+          type="search"
+          enterKeyHint="search"
           wrapperClassName="min-w-0 flex-1"
           leadingIcon={<Search className="size-4" />}
           placeholder="Search movies, episodes, packs, or releases…"

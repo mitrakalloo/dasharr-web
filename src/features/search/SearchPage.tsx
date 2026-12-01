@@ -80,6 +80,8 @@ export function SearchPage() {
         <>
           <div className="space-y-3">
             <Input
+              type="search"
+              enterKeyHint="search"
               leadingIcon={<Search className="size-4" />}
               placeholder="Search movies, series, music, or discover…"
               value={s.query}
@@ -98,7 +100,7 @@ export function SearchPage() {
               />
 
               {s.serviceChips.length > 1 ? (
-                <div className="no-scrollbar -mx-4 flex items-center gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+                <div className="no-scrollbar -mx-4 flex items-center gap-1.5 overflow-x-auto overscroll-x-contain px-4 sm:mx-0 sm:px-0">
                   {s.serviceChips.map((chip) => {
                     const active = s.serviceFilter === chip.id
                     return (
@@ -107,7 +109,7 @@ export function SearchPage() {
                         type="button"
                         onClick={() => s.setServiceFilter(chip.id)}
                         className={cn(
-                          'min-h-8 shrink-0 cursor-pointer rounded-full border px-3 text-xs font-medium transition-colors active:scale-95',
+                          'min-h-8 shrink-0 cursor-pointer rounded-full border px-3 text-xs font-medium transition-[transform,color,border-color,background-color] duration-[var(--duration-fast)] ease-[var(--ease-out-expo)] active:scale-95',
                           active
                             ? 'border-[var(--color-primary)]/40 bg-[var(--color-primary-muted)] text-[var(--color-primary)]'
                             : 'border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-muted-foreground)] hover:border-[var(--color-border-strong)] hover:text-[var(--color-foreground)]',

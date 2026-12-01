@@ -43,14 +43,30 @@ export function BootstrapScreen({ onDone }: BootstrapScreenProps) {
         <Input
           label="Setup token"
           type="password"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          enterKeyHint="next"
           value={setupToken}
           onChange={(event) => setSetupToken(event.target.value)}
           required
         />
-        <Input label="Name" value={name} onChange={(event) => setName(event.target.value)} required />
+        <Input
+          label="Name"
+          autoComplete="name"
+          enterKeyHint="next"
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          required
+        />
         <Input
           label="Email"
           type="email"
+          autoComplete="email"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          enterKeyHint="next"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           required
@@ -58,6 +74,8 @@ export function BootstrapScreen({ onDone }: BootstrapScreenProps) {
         <Input
           label="Password (12+ chars)"
           type="password"
+          autoComplete="new-password"
+          enterKeyHint="done"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
           required

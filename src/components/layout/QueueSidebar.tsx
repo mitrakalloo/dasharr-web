@@ -69,7 +69,7 @@ export function QueueSidebar() {
         </Link>
       </div>
 
-      <div className="custom-scrollbar min-h-0 flex-1 space-y-2.5 overflow-y-auto p-3">
+      <div className="custom-scrollbar min-h-0 flex-1 space-y-2.5 overflow-y-auto overscroll-contain p-3">
         {preview.length > 0 ? (
           preview.map((item) => (
             <QueueItemCard

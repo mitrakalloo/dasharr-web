@@ -60,6 +60,10 @@ export function InvitesCard() {
       <Input
         label="Optional email lock"
         type="email"
+        autoCapitalize="none"
+        autoCorrect="off"
+        spellCheck={false}
+        enterKeyHint="done"
         value={email}
         onChange={(event) => setEmail(event.target.value)}
         placeholder="member@example.com"

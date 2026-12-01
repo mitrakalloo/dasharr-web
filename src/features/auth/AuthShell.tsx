@@ -14,9 +14,9 @@ export function AuthShell({ title, description, children, footer }: AuthShellPro
   const reduced = useReducedMotion()
 
   return (
-    <div className="auth-canvas flex min-h-dvh items-center justify-center px-4 py-10">
+    <div className="auth-canvas flex min-h-dvh flex-col items-center pl-[max(1rem,env(safe-area-inset-left,0px))] pr-[max(1rem,env(safe-area-inset-right,0px))] pb-[max(2.5rem,env(safe-area-inset-bottom,0px))] pt-[max(2.5rem,env(safe-area-inset-top,0px))]">
       <motion.div
-        className="relative z-10 w-full max-w-md"
+        className="relative z-10 my-auto w-full max-w-md"
         initial={reduced ? false : scaleIn.initial}
         animate={scaleIn.animate}
       >

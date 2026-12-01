@@ -143,6 +143,8 @@ export function LibraryPage() {
         <div className="space-y-3">
           <div className="grid grid-cols-1 gap-2.5 md:grid-cols-12">
             <Input
+              type="search"
+              enterKeyHint="search"
               leadingIcon={<Search className="size-4" />}
               value={query}
               onChange={(event) => updateParam('q', event.target.value)}
