@@ -24,7 +24,7 @@ export function BottomTabBar({ queueBadge, requestsBadge }: BottomTabBarProps) {
         style={{ borderRadius: 'var(--radius-dock)' }}
       >
         <LayoutGroup id="bottom-tabs">
-          <div className="grid grid-cols-4 gap-1 px-1.5 py-1.5">
+          <div className="grid grid-cols-5 gap-0.5 px-1.5 py-1.5">
             {MOBILE_TABS.map(({ to, label, icon: Icon, end }) => {
               const active = end
                 ? location.pathname === to
@@ -47,7 +47,7 @@ export function BottomTabBar({ queueBadge, requestsBadge }: BottomTabBarProps) {
                   to={to}
                   end={end}
                   className={cn(
-                    'relative flex min-h-12 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-full px-1 text-[11px] font-medium tracking-wide transition-[transform,color] duration-[var(--duration-fast)] ease-[var(--ease-out-expo)] active:scale-[0.95]',
+                    'relative flex min-h-12 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-full px-1 text-[10px] font-medium tracking-wide transition-[transform,color] duration-[var(--duration-fast)] ease-[var(--ease-out-expo)] active:scale-[0.95]',
                     active
                       ? 'text-[var(--color-primary)]'
                       : 'text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]',

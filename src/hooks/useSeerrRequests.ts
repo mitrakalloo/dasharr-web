@@ -9,9 +9,9 @@ import {
   getSeerrMovie,
   getSeerrRequests,
   getSeerrTv,
-  seerrStatusLabel,
 } from '@/lib/services/seerr'
 import { useConfigStore } from '@/stores/configStore'
+import { useRefreshStore } from '@/stores/refreshStore'
 
 type RequestsState =
   | { status: 'idle' }
@@ -19,10 +19,15 @@ type RequestsState =
   | { status: 'success'; data: DemoSeerrRequest[] }
   | { status: 'error'; error: string }
 
+/**
+ * Seerr / Jellyseerr MediaRequestStatus:
+ * 1 = PENDING, 2 = APPROVED, 3 = DECLINED, 4 = FAILED, 5 = COMPLETED.
+ * Only status 1 requires approval; never default unknown/completed codes to pending.
+ */
 function mapStatus(status: number): DemoSeerrRequest['status'] {
-  if (status === 2) return 'approved'
-  if (status === 3) return 'declined'
-  return 'pending'
+  if (status === 1) return 'pending'
+  if (status === 2 || status === 5) return 'approved'
+  return 'declined'
 }
 
 function tmdbPoster(path?: string): string {
@@ -38,6 +43,7 @@ export function useSeerrRequests(enabled: boolean) {
   )
   const [state, setState] = useState<RequestsState>({ status: 'idle' })
   const [tick, setTick] = useState(0)
+  const globalNonce = useRefreshStore((s) => s.nonce)
 
   const refresh = useCallback(() => setTick((value) => value + 1), [])
 
@@ -92,7 +98,7 @@ export function useSeerrRequests(enabled: boolean) {
               status: mapStatus(request.status),
               requestedBy: request.requestedBy?.displayName ?? 'Unknown',
               requestedAt: new Date(request.createdAt).toLocaleDateString(),
-              quality: seerrStatusLabel(request.status),
+              quality: request.is4k ? '4K' : 'HD',
               poster,
               overview,
             }
@@ -115,7 +121,7 @@ export function useSeerrRequests(enabled: boolean) {
     return () => {
       cancelled = true
     }
-  }, [enabled, seerr, settings, tick])
+  }, [enabled, seerr, settings, tick, globalNonce])
 
   const approve = useCallback(
     async (id: string) => {

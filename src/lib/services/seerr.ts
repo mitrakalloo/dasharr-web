@@ -14,6 +14,7 @@ export interface SeerrRequest {
   id: number
   type: 'movie' | 'tv'
   status: number
+  is4k?: boolean
   createdAt: string
   updatedAt: string
   media: SeerrMedia
@@ -148,7 +149,11 @@ export function seerrStatusLabel(status: number): string {
       return 'Approved'
     case 3:
       return 'Declined'
+    case 4:
+      return 'Failed'
+    case 5:
+      return 'Completed'
     default:
-      return 'Unknown'
+      return 'Processed'
   }
 }

@@ -37,7 +37,7 @@ export interface GChordItem {
   label: string
 }
 
-/** Mobile-first 4-tab thumb-zone dock: Home · Activity · Search · Services. */
+/** Mobile-first thumb-zone dock: Home · Activity · Search · Calendar · Services. */
 export const PRIMARY_NAV: PrimaryNavItem[] = [
   {
     to: '/',
@@ -67,15 +67,6 @@ export const PRIMARY_NAV: PrimaryNavItem[] = [
     section: 'workspace',
   },
   {
-    to: '/services',
-    label: 'Services',
-    icon: Server,
-    end: false,
-    mobileTab: true,
-    desktopHidden: true,
-    section: 'library',
-  },
-  {
     to: '/discover',
     label: 'Discover',
     icon: Compass,
@@ -85,11 +76,21 @@ export const PRIMARY_NAV: PrimaryNavItem[] = [
   },
   {
     to: '/calendar',
-    label: 'Schedule',
+    label: 'Calendar',
     icon: CalendarDays,
     end: false,
     shortcut: '4',
+    mobileTab: true,
     section: 'workspace',
+  },
+  {
+    to: '/services',
+    label: 'Services',
+    icon: Server,
+    end: false,
+    mobileTab: true,
+    desktopHidden: true,
+    section: 'library',
   },
   {
     to: '/requests',

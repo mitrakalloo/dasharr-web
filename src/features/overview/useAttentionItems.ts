@@ -18,6 +18,7 @@ export interface AttentionItem {
   service: ServiceType | string
   title: string
   detail: string
+  poster?: string
   primaryLabel: string
   secondaryLabel?: string
   onPrimary: () => void | Promise<void>
@@ -71,9 +72,10 @@ export function useAttentionItems({
         kind: isImport ? 'import' : 'stalled',
         service: q.arrService ?? q.service,
         title: q.title,
-        detail: q.warningMessage ?? (isImport ? 'Import requires attention' : 'Transfer stalled'),
-        primaryLabel: isImport ? 'Manual Import' : 'Force Recheck',
-        secondaryLabel: q.arrService || q.canRemove ? 'Blocklist & Retry' : undefined,
+        detail: q.warningMessage ?? (isImport ? 'Needs manual import' : 'Transfer stalled'),
+        poster: q.poster || undefined,
+        primaryLabel: isImport ? 'Import' : 'Recheck',
+        secondaryLabel: q.arrService || q.canRemove ? 'Blocklist' : undefined,
         onPrimary: () =>
           isImport
             ? navigate('/manual-import')
@@ -107,9 +109,10 @@ export function useAttentionItems({
         id,
         kind: 'request',
         service: 'seerr',
-        title: `${req.title} (${req.year || '—'})`,
-        detail: `Requested by ${req.requestedBy} · ${req.quality}`,
-        primaryLabel: 'Approve Request',
+        title: `${req.title}${req.year ? ` (${req.year})` : ''}`,
+        detail: `${req.requestedBy} · ${req.quality}`,
+        poster: req.poster || undefined,
+        primaryLabel: 'Approve',
         secondaryLabel: 'Decline',
         onPrimary: () =>
           run(
