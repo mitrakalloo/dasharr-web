@@ -8,15 +8,16 @@ interface SpeedValueProps {
   suffix?: string
 }
 
-export function SpeedValue({ value, className, suffix = ' MB/s' }: SpeedValueProps) {
+export function SpeedValue({ value, className, suffix = 'MB/s' }: SpeedValueProps) {
+  const unit = suffix.trim()
   return (
-    <span className={cn('tabular inline-flex items-baseline', className)}>
+    <span className={cn('tabular inline-flex items-baseline gap-1 whitespace-nowrap', className)}>
       <NumberFlow
         value={value}
         format={{ minimumFractionDigits: 1, maximumFractionDigits: 1 }}
         transformTiming={{ duration: 450, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }}
       />
-      <span>{suffix}</span>
+      {unit ? <span className="text-[0.8em] font-medium opacity-85">{unit}</span> : null}
     </span>
   )
 }

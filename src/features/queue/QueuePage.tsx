@@ -149,20 +149,20 @@ export function QueuePage() {
         />
       ) : (
         <>
-          <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
+          <div className="grid grid-cols-3 gap-2 sm:gap-3">
             <button
               type="button"
               onClick={() => q.setFilter('downloading')}
               className={cn(
-                'magnetic panel cursor-pointer rounded-[var(--radius-xl)] px-3.5 py-3 text-left transition-colors active:scale-[0.98]',
+                'magnetic panel min-w-0 cursor-pointer rounded-[var(--radius-xl)] px-3 py-2.5 text-left transition-[transform,border-color,background-color] duration-[var(--duration-fast)] active:scale-[0.98] sm:px-3.5 sm:py-3',
                 q.filter === 'downloading' && 'border-[var(--color-success)]/50',
               )}
             >
-              <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--color-muted-foreground)]">
-                <ArrowDown className="size-3 text-[var(--color-success)]" aria-hidden />
-                <span>Throughput</span>
+              <div className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--color-muted-foreground)] sm:gap-1.5 sm:tracking-[0.14em]">
+                <ArrowDown className="size-3 shrink-0 text-[var(--color-success)]" aria-hidden />
+                <span className="truncate">Speed</span>
               </div>
-              <p className="tabular mt-1.5 text-base font-semibold text-[var(--color-success)] sm:text-lg">
+              <p className="tabular mt-1.5 text-sm font-semibold text-[var(--color-success)] sm:text-lg">
                 <SpeedValue value={speed} />
               </p>
             </button>
@@ -170,15 +170,15 @@ export function QueuePage() {
               type="button"
               onClick={() => q.setFilter('downloading')}
               className={cn(
-                'magnetic panel cursor-pointer rounded-[var(--radius-xl)] px-3.5 py-3 text-left transition-colors active:scale-[0.98]',
+                'magnetic panel min-w-0 cursor-pointer rounded-[var(--radius-xl)] px-3 py-2.5 text-left transition-[transform,border-color,background-color] duration-[var(--duration-fast)] active:scale-[0.98] sm:px-3.5 sm:py-3',
                 q.filter === 'downloading' && 'border-[var(--color-primary)]/50',
               )}
             >
-              <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--color-muted-foreground)]">
-                <Activity className="size-3 text-[var(--color-primary)]" aria-hidden />
-                <span>Active</span>
+              <div className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--color-muted-foreground)] sm:gap-1.5 sm:tracking-[0.14em]">
+                <Activity className="size-3 shrink-0 text-[var(--color-primary)]" aria-hidden />
+                <span className="truncate">Active</span>
               </div>
-              <p className="tabular mt-1.5 text-base font-semibold text-[var(--color-foreground)] sm:text-lg">
+              <p className="tabular mt-1.5 text-sm font-semibold text-[var(--color-foreground)] sm:text-lg">
                 {activeDownloads}
               </p>
             </button>
@@ -186,15 +186,15 @@ export function QueuePage() {
               type="button"
               onClick={() => q.setFilter('all')}
               className={cn(
-                'magnetic panel cursor-pointer rounded-[var(--radius-xl)] px-3.5 py-3 text-left transition-colors active:scale-[0.98]',
+                'magnetic panel min-w-0 cursor-pointer rounded-[var(--radius-xl)] px-3 py-2.5 text-left transition-[transform,border-color,background-color] duration-[var(--duration-fast)] active:scale-[0.98] sm:px-3.5 sm:py-3',
                 q.filter === 'all' && 'border-[var(--color-warning)]/50',
               )}
             >
-              <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--color-muted-foreground)]">
-                <Layers className="size-3 text-[var(--color-warning)]" aria-hidden />
-                <span>Total</span>
+              <div className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--color-muted-foreground)] sm:gap-1.5 sm:tracking-[0.14em]">
+                <Layers className="size-3 shrink-0 text-[var(--color-warning)]" aria-hidden />
+                <span className="truncate">Total</span>
               </div>
-              <p className="tabular mt-1.5 text-base font-semibold text-[var(--color-foreground)] sm:text-lg">
+              <p className="tabular mt-1.5 text-sm font-semibold text-[var(--color-foreground)] sm:text-lg">
                 {q.source.length}
               </p>
             </button>
