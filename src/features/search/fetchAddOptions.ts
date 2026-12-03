@@ -26,12 +26,14 @@ export async function fetchAddOptionsBundle(
   settings: AppSettings,
   service: ServiceConfig,
   mediaType: 'movie' | 'tv' | 'album' | 'book' = 'movie',
+  tmdbId?: number,
 ): Promise<AddOptionsBundle> {
   if (service.type === 'seerr') {
     return getSeerrRequestOptions(
       settings,
       service,
       mediaType === 'tv' ? 'tv' : 'movie',
+      tmdbId,
     )
   }
 

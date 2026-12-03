@@ -14,11 +14,16 @@ function guessReleaseGroup(name: string): string | undefined {
   return group
 }
 
-function qbitStatus(state: string): DemoQueueItem['status'] {
+function qbitStatus(state: string, progress: number): DemoQueueItem['status'] {
   const lower = state.toLowerCase()
-  if (lower.includes('paused') || lower.includes('stopped')) return 'paused'
-  if (lower.includes('downloading') || lower.includes('stalleddl') || lower.includes('meta')) {
+  if (lower.includes('paused') || lower.includes('stopped')) {
+    return progress >= 1 ? 'seeding' : 'paused'
+  }
+  if (lower.includes('downloading') || lower.includes('stalleddl') || lower.includes('meta') || lower.includes('forceddl')) {
     return 'downloading'
+  }
+  if (lower.includes('up') || lower.includes('seed') || progress >= 1) {
+    return 'seeding'
   }
   return 'queued'
 }
@@ -39,6 +44,7 @@ function qbitWarning(torrent: QbitTorrent): { kind?: 'stalled' | 'error'; messag
 
 export function mapQbitTorrent(torrent: QbitTorrent, serviceId: string): DemoQueueItem {
   const warning = qbitWarning(torrent)
+  const status = qbitStatus(torrent.state, torrent.progress)
   return {
     id: `qbit-${torrent.hash}`,
     title: torrent.name,
@@ -46,10 +52,10 @@ export function mapQbitTorrent(torrent: QbitTorrent, serviceId: string): DemoQue
     quality: torrent.category || 'Torrent',
     releaseGroup: guessReleaseGroup(torrent.name),
     progress: Math.round(torrent.progress * 100),
-    eta: formatEta(torrent.eta > 8640000 ? -1 : torrent.eta),
+    eta: status === 'seeding' ? '—' : formatEta(torrent.eta > 8640000 ? -1 : torrent.eta),
     speed: formatSpeed(torrent.dlspeed),
     size: formatBytes(torrent.size),
-    status: qbitStatus(torrent.state),
+    status,
     service: 'qbittorrent',
     poster: '',
     overview: torrent.name,
@@ -60,6 +66,7 @@ export function mapQbitTorrent(torrent: QbitTorrent, serviceId: string): DemoQue
     downloadHash: torrent.hash.toLowerCase(),
     seeds: torrent.num_seeds,
     peers: torrent.num_leechs,
+    ratio: typeof torrent.ratio === 'number' ? torrent.ratio : undefined,
     uploadSpeed: torrent.upspeed > 0 ? formatSpeed(torrent.upspeed) : undefined,
     warningKind: warning.kind,
     warningMessage: warning.message,
@@ -103,9 +110,10 @@ export function mapSabSlot(
 }
 
 /** Transmission status: 0 stopped, 1–2 check, 3–4 download, 5–6 seed */
-function transmissionStatus(status: number): DemoQueueItem['status'] {
-  if (status === 0) return 'paused'
+function transmissionStatus(status: number, percentDone: number): DemoQueueItem['status'] {
+  if (status === 0) return percentDone >= 1 ? 'seeding' : 'paused'
   if (status === 3 || status === 4) return 'downloading'
+  if (status === 5 || status === 6 || percentDone >= 1) return 'seeding'
   return 'queued'
 }
 
@@ -113,6 +121,7 @@ export function mapTransmissionTorrent(
   torrent: TransmissionTorrent,
   serviceId: string,
 ): DemoQueueItem {
+  const status = transmissionStatus(torrent.status, torrent.percentDone)
   return {
     id: `tx-${torrent.id}`,
     title: torrent.name,
@@ -120,16 +129,18 @@ export function mapTransmissionTorrent(
     quality: 'Torrent',
     releaseGroup: guessReleaseGroup(torrent.name),
     progress: Math.round(torrent.percentDone * 100),
-    eta: formatEta(torrent.eta < 0 ? -1 : torrent.eta),
+    eta: status === 'seeding' ? '—' : formatEta(torrent.eta < 0 ? -1 : torrent.eta),
     speed: formatSpeed(torrent.rateDownload),
     size: formatBytes(torrent.totalSize),
-    status: transmissionStatus(torrent.status),
+    status,
     service: 'transmission',
     poster: '',
     overview: torrent.name,
     indexers: [],
     clientServiceId: serviceId,
     clientItemId: String(torrent.id),
+    clientName: 'Transmission',
+    downloadHash: torrent.hashString?.toLowerCase(),
     canPause: true,
     canRemove: true,
   }
@@ -168,6 +179,15 @@ export function mapNzbgetGroup(group: NzbgetGroup, serviceId: string): DemoQueue
 
 export function mapDelugeTorrent(torrent: DelugeTorrent, serviceId: string): DemoQueueItem {
   const state = torrent.state.toLowerCase()
+  const status: DemoQueueItem['status'] = state.includes('paused')
+    ? torrent.progress >= 1
+      ? 'seeding'
+      : 'paused'
+    : state.includes('downloading')
+      ? 'downloading'
+      : state.includes('seeding') || torrent.progress >= 1
+        ? 'seeding'
+        : 'queued'
   return {
     id: `deluge-${torrent.hash}`,
     title: torrent.name,
@@ -175,20 +195,18 @@ export function mapDelugeTorrent(torrent: DelugeTorrent, serviceId: string): Dem
     quality: 'Torrent',
     releaseGroup: guessReleaseGroup(torrent.name),
     progress: Math.round(torrent.progress * 100),
-    eta: formatEta(torrent.eta < 0 ? -1 : torrent.eta),
+    eta: status === 'seeding' ? '—' : formatEta(torrent.eta < 0 ? -1 : torrent.eta),
     speed: formatSpeed(torrent.download_payload_rate),
     size: formatBytes(torrent.total_size),
-    status: state.includes('paused')
-      ? 'paused'
-      : state.includes('downloading')
-        ? 'downloading'
-        : 'queued',
+    status,
     service: 'deluge',
     poster: '',
     overview: torrent.name,
     indexers: [],
     clientServiceId: serviceId,
     clientItemId: torrent.hash,
+    clientName: 'Deluge',
+    downloadHash: torrent.hash.toLowerCase(),
     canPause: true,
     canRemove: true,
   }

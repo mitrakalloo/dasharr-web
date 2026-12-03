@@ -31,6 +31,19 @@ export async function searchSonarrEpisodeReleases(
   )
 }
 
+export async function searchSonarrSeasonReleases(
+  settings: AppSettings,
+  service: ServiceConfig,
+  seriesId: number,
+  seasonNumber: number,
+) {
+  return serviceJson<ArrRelease[]>(
+    settings,
+    service,
+    `/api/v3/release?seriesId=${seriesId}&seasonNumber=${seasonNumber}`,
+  )
+}
+
 export async function grabSonarrRelease(
   settings: AppSettings,
   service: ServiceConfig,
@@ -65,5 +78,17 @@ export async function commandSonarrSeasonSearch(
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ name: 'SeasonSearch', seriesId, seasonNumber }),
+  })
+}
+
+export async function commandSonarrSeriesSearch(
+  settings: AppSettings,
+  service: ServiceConfig,
+  seriesId: number,
+) {
+  return serviceJson<unknown>(settings, service, '/api/v3/command', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: 'SeriesSearch', seriesId }),
   })
 }

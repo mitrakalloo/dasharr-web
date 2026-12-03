@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Check, ExternalLink, X } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { Activity, Check, ExternalLink, X } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { Badge } from '@/components/ui/Badge'
@@ -92,20 +93,32 @@ export function SeerrRequestSheet({
             </p>
           ) : null}
 
-          {request.titleId ? (
-            <Button
-              variant="secondary"
-              className="w-full"
-              onClick={() => {
-                const titleId = request.titleId
-                if (!titleId) return
-                onClose()
-                onOpenTitle?.(titleId)
-              }}
-            >
-              <ExternalLink className="size-4" />
-              Open title details
-            </Button>
+          {request.titleId || request.status === 'approved' ? (
+            <div className={request.titleId && request.status === 'approved' ? 'grid grid-cols-2 gap-2.5' : ''}>
+              {request.titleId ? (
+                <Button
+                  variant="secondary"
+                  className="w-full"
+                  onClick={() => {
+                    const titleId = request.titleId
+                    if (!titleId) return
+                    onClose()
+                    onOpenTitle?.(titleId)
+                  }}
+                >
+                  <ExternalLink className="size-4" aria-hidden />
+                  Open in {request.type === 'tv' ? 'Sonarr' : 'Radarr'}
+                </Button>
+              ) : null}
+              {request.status === 'approved' ? (
+                <Link to="/queue" onClick={onClose} className="block w-full">
+                  <Button variant="secondary" className="w-full">
+                    <Activity className="size-4" aria-hidden />
+                    Activity queue
+                  </Button>
+                </Link>
+              ) : null}
+            </div>
           ) : null}
 
           {request.status === 'pending' ? (

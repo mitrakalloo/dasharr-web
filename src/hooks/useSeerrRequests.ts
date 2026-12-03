@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 
 import type { DemoSeerrRequest } from '@/data/demoDashboard'
@@ -37,6 +38,7 @@ function tmdbPoster(path?: string): string {
 }
 
 export function useSeerrRequests(enabled: boolean) {
+  const navigate = useNavigate()
   const settings = useConfigStore((state) => state.settings)
   const seerr = useConfigStore((state) =>
     state.services.find((service) => service.type === 'seerr' && service.enabled),
@@ -129,15 +131,15 @@ export function useSeerrRequests(enabled: boolean) {
       await approveSeerrRequest(settings, seerr, Number(id))
       toast.success('Approved — Seerr will hand off to *arr', {
         action: {
-          label: 'Open queue',
+          label: 'Open activity',
           onClick: () => {
-            window.location.assign('/queue')
+            navigate('/queue')
           },
         },
       })
       refresh()
     },
-    [seerr, settings, refresh],
+    [seerr, settings, refresh, navigate],
   )
 
   const decline = useCallback(

@@ -51,6 +51,7 @@ export function correlateQueuePipeline(items: DemoQueueItem[]): DemoQueueItem[] 
       arrService: match.arrService,
       arrServiceId: match.arrServiceId,
       arrQueueId: match.arrQueueId,
+      arrSearchId: match.arrSearchId,
       indexerName: match.indexerName ?? client.indexerName,
       indexers: match.indexers.length > 0 ? match.indexers : client.indexers,
       warningKind: match.warningKind ?? client.warningKind,

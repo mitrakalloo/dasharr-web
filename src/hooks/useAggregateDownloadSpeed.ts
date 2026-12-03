@@ -19,3 +19,15 @@ export function useAggregateDownloadSpeed(): number {
 
   return useLiveSpeed(base > 0 ? base : null, base > 0) ?? 0
 }
+
+export function useAggregateUploadSpeed(): number {
+  const { isDemo } = useConfiguredStack()
+  const queue = useDownloadQueue(!isDemo)
+
+  const base = useMemo(() => {
+    const items = isDemo ? DEMO_QUEUE : queue.items
+    return items.reduce((sum, item) => sum + (parseSpeedMBps(item.uploadSpeed) ?? 0), 0)
+  }, [isDemo, queue.items])
+
+  return useLiveSpeed(base > 0 ? base : null, base > 0) ?? 0
+}

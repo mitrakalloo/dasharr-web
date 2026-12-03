@@ -36,6 +36,7 @@ export function UnifiedQueueCard({
   const primaryService = item.arrService ?? item.service
   const accent = serviceAccent(primaryService)
   const live = item.status === 'downloading' && !item.warningKind
+  const seeding = item.status === 'seeding'
   const speed = useLiveSpeed(parseSpeedMBps(item.speed), live)
   const paused = item.status === 'paused'
   const hasWarning = Boolean(item.warningKind)
@@ -99,9 +100,21 @@ export function UnifiedQueueCard({
 
         <div className="mt-3">
           <div className="mb-1.5 flex items-center justify-between gap-2 text-xs">
-            <span className="tabular font-semibold text-[var(--color-foreground)]">{item.progress}%</span>
+            <span className="tabular font-semibold text-[var(--color-foreground)]">
+              {seeding ? 'Seeding' : `${item.progress}%`}
+            </span>
             <span className="tabular truncate text-[var(--color-muted-foreground)]">
-              {speed !== null && live ? <SpeedValue value={speed} /> : item.speed} · ETA {item.eta}
+              {seeding ? (
+                <>
+                  {item.uploadSpeed ? `↑ ${item.uploadSpeed}` : '↑ 0 B/s'}
+                  {typeof item.ratio === 'number' ? ` · ${item.ratio.toFixed(2)}×` : ''}
+                </>
+              ) : (
+                <>
+                  {speed !== null && live ? <SpeedValue value={speed} /> : item.speed} · ETA{' '}
+                  {item.eta}
+                </>
+              )}
             </span>
           </div>
           <ProgressBar value={item.progress} color={barColor} live={live} />

@@ -7,6 +7,7 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 
 interface TitleDetailActionsProps {
   kind: 'movie' | 'series'
+  seasonNumber?: number
   liveSearch: boolean
   isDemo: boolean
   canManage: boolean
@@ -20,6 +21,7 @@ interface TitleDetailActionsProps {
 
 export function TitleDetailActions({
   kind,
+  seasonNumber,
   liveSearch,
   isDemo,
   canManage,
@@ -40,28 +42,22 @@ export function TitleDetailActions({
     action()
   }
 
+  const manualLabel =
+    kind === 'series' && seasonNumber !== undefined ? `Search S${seasonNumber}` : 'Manual search'
+  const autoLabel =
+    kind === 'series' && seasonNumber !== undefined ? `Auto S${seasonNumber}` : 'Auto-search'
+
   return (
     <>
       <div className="space-y-2.5">
         <div className="grid grid-cols-2 gap-2.5">
-          <Button
-            variant="secondary"
-            onClick={() =>
-              requireLive(() => {
-                if (kind === 'series') {
-                  toast.message('Tap the search icon on an episode for interactive search')
-                  return
-                }
-                onManualSearch()
-              })
-            }
-          >
-            <Search className="size-4" />
-            Search
+          <Button variant="secondary" onClick={() => requireLive(onManualSearch)}>
+            <Search className="size-4" aria-hidden />
+            {manualLabel}
           </Button>
           <Button onClick={() => requireLive(onAutoSearch)}>
-            <Sparkles className="size-4" />
-            Auto-search
+            <Sparkles className="size-4" aria-hidden />
+            {autoLabel}
           </Button>
         </div>
 

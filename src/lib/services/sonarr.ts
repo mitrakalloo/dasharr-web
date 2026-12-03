@@ -26,8 +26,10 @@ export type { ArrRelease } from '@/lib/services/sonarr.releases'
 export {
   commandSonarrEpisodeSearch,
   commandSonarrSeasonSearch,
+  commandSonarrSeriesSearch,
   grabSonarrRelease,
   searchSonarrEpisodeReleases,
+  searchSonarrSeasonReleases,
 } from '@/lib/services/sonarr.releases'
 
 export async function getSonarrStatus(settings: AppSettings, service: ServiceConfig) {

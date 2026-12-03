@@ -1,11 +1,12 @@
-import { useMemo } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { CalendarDays } from 'lucide-react'
+import { toast } from 'sonner'
 
 import { EmptyState } from '@/components/ui/EmptyState'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { PageSkeleton } from '@/components/ui/PageSkeleton'
-import { DEMO_RELEASES } from '@/data/demoDashboard'
+import { DEMO_RELEASES, type DemoRelease } from '@/data/demoDashboard'
 import { CalendarAgenda } from '@/features/calendar/CalendarAgenda'
 import { CalendarDayStrip } from '@/features/calendar/CalendarDayStrip'
 import { CalendarMonthGrid } from '@/features/calendar/CalendarMonthGrid'
@@ -14,10 +15,13 @@ import { CalendarViewToggle } from '@/features/calendar/CalendarViewToggle'
 import { formatMonthLabel } from '@/features/calendar/calendar.helpers'
 import { useCalendarActions } from '@/features/calendar/useCalendarActions'
 import { useCalendarState } from '@/features/calendar/useCalendarState'
+import { ReleasePickerSheet } from '@/features/title/ReleasePickerSheet'
 import { useCalendarReleases } from '@/hooks/useCalendarReleases'
 import { useConfiguredStack } from '@/hooks/useConfiguredStack'
 import { cn } from '@/lib/cn'
 import { serviceAccent } from '@/lib/serviceColors'
+import { grabRadarrRelease, searchRadarrMovieReleases } from '@/lib/services/radarr'
+import { grabSonarrRelease, searchSonarrEpisodeReleases, type ArrRelease } from '@/lib/services/sonarr'
 import { useConfigStore } from '@/stores/configStore'
 
 export function CalendarPage() {
@@ -46,6 +50,7 @@ export function CalendarPage() {
   }, [rawEvents, serviceFilter])
 
   const cal = useCalendarState(filteredEvents)
+  const [pickerEvent, setPickerEvent] = useState<DemoRelease | null>(null)
   const { handleToggle, handleSearch } = useCalendarActions({
     isDemo,
     settings,
@@ -53,6 +58,40 @@ export function CalendarPage() {
     events: cal.events,
     toggleMonitored: cal.toggleMonitored,
   })
+
+  const openSearchForEvent = useCallback(
+    (id: string) => {
+      const event = cal.events.find((entry) => entry.id === id)
+      if (!event) return
+      if (!isDemo && event.searchId && (event.service === 'sonarr' || event.service === 'radarr')) {
+        setPickerEvent(event)
+        return
+      }
+      void handleSearch(id)
+    },
+    [cal.events, handleSearch, isDemo],
+  )
+
+  const loadPickerReleases = useCallback(async (): Promise<ArrRelease[]> => {
+    if (!pickerEvent?.searchId) return []
+    const service = services.find((item) => item.enabled && item.type === pickerEvent.service)
+    if (!service) return []
+    return pickerEvent.service === 'sonarr'
+      ? searchSonarrEpisodeReleases(settings, service, pickerEvent.searchId)
+      : searchRadarrMovieReleases(settings, service, pickerEvent.searchId)
+  }, [pickerEvent, services, settings])
+
+  const grabPickerRelease = useCallback(
+    async (release: ArrRelease) => {
+      if (!pickerEvent) return
+      const service = services.find((item) => item.enabled && item.type === pickerEvent.service)
+      if (!service) return
+      if (pickerEvent.service === 'sonarr') await grabSonarrRelease(settings, service, release)
+      else await grabRadarrRelease(settings, service, release)
+      toast.success(`Grabbed ${release.title}`)
+    },
+    [pickerEvent, services, settings],
+  )
 
   const legend = (['sonarr', 'radarr', 'lidarr'] as const).filter(
     (kind) => isDemo || has(kind),
@@ -179,10 +218,23 @@ export function CalendarPage() {
             loading={!isDemo && live.status === 'loading'}
             onJumpToday={cal.jumpToday}
             onToggle={handleToggle}
-            onSearch={(id) => void handleSearch(id)}
+            onSearch={openSearchForEvent}
           />
         </div>
       )}
+
+      <ReleasePickerSheet
+        open={Boolean(pickerEvent)}
+        title={
+          pickerEvent
+            ? `${pickerEvent.title}${pickerEvent.subtitle ? ` · ${pickerEvent.subtitle}` : ''}`
+            : 'Releases'
+        }
+        onClose={() => setPickerEvent(null)}
+        loadReleases={loadPickerReleases}
+        onGrab={grabPickerRelease}
+        onAutoSearch={pickerEvent ? () => handleSearch(pickerEvent.id) : undefined}
+      />
     </div>
   )
 }

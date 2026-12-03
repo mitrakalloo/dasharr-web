@@ -5,19 +5,23 @@ import type { useTitleSearchActions } from '@/hooks/useTitleSearchActions'
 interface TitleReleasePickersProps {
   pickerEpisode: TitleEpisode | null
   moviePickerOpen: boolean
+  seasonPickerNumber: number | null
   titleLabel: string
   search: ReturnType<typeof useTitleSearchActions>
   onCloseEpisode: () => void
   onCloseMovie: () => void
+  onCloseSeason: () => void
 }
 
 export function TitleReleasePickers({
   pickerEpisode,
   moviePickerOpen,
+  seasonPickerNumber,
   titleLabel,
   search,
   onCloseEpisode,
   onCloseMovie,
+  onCloseSeason,
 }: TitleReleasePickersProps) {
   return (
     <>
@@ -34,6 +38,22 @@ export function TitleReleasePickers({
         onAutoSearch={
           pickerEpisode
             ? () => search.autoSearchEpisodes([Number(pickerEpisode.id)])
+            : undefined
+        }
+      />
+      <ReleasePickerSheet
+        open={seasonPickerNumber !== null}
+        title={
+          seasonPickerNumber !== null
+            ? `${titleLabel} · Season ${seasonPickerNumber}`
+            : 'Season search'
+        }
+        onClose={onCloseSeason}
+        loadReleases={() => search.searchSeasonReleases(seasonPickerNumber ?? 1)}
+        onGrab={search.grabRelease}
+        onAutoSearch={
+          seasonPickerNumber !== null
+            ? () => search.autoSearchSeason(seasonPickerNumber)
             : undefined
         }
       />

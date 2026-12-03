@@ -75,6 +75,7 @@ export interface SeerrMediaDetails {
   releaseDate?: string
   firstAirDate?: string
   status?: number
+  seasons?: Array<{ seasonNumber: number; name?: string; episodeCount?: number }>
 }
 
 export async function searchSeerr(

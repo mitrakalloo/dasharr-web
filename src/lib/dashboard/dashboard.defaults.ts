@@ -6,7 +6,7 @@ import type {
 } from '@/lib/dashboard/dashboard.types'
 
 /** Bump when built-in desks should reapply for existing installs. */
-export const DASHBOARD_LAYOUT_VERSION = 2
+export const DASHBOARD_LAYOUT_VERSION = 4
 
 const ALL_IDS = DASHBOARD_WIDGET_META.map((item) => item.id)
 
@@ -20,23 +20,21 @@ export function createDashboardId(): string {
   return `dash-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`
 }
 
-/** Tonight · Discover · Ops — mirrors native Dasharr content-first desks. */
+/** Tonight · Discover · Ops — focused content-first desks without duplicated status chrome. */
 export function defaultDashboards(): HomeDashboard[] {
   return [
     {
       id: 'tonight',
       name: 'Tonight',
-      tagline: 'What to watch, what’s airing, and who’s streaming.',
+      tagline: 'Streams, transfers, requests, calendar, and Unraid at a glance.',
       widgets: widgetsFrom([
-        'hero',
         'checklist',
         'quickSearch',
-        'statusRibbon',
-        'householdRecs',
         'watching',
-        'upcoming',
-        'requests',
         'downloads',
+        'requests',
+        'upcoming',
+        'unraidSnapshot',
       ]),
     },
     {
@@ -44,10 +42,9 @@ export function defaultDashboards(): HomeDashboard[] {
       name: 'Discover',
       tagline: 'Browse popular and upcoming titles, then request what you want.',
       widgets: widgetsFrom([
-        'hero',
         'quickSearch',
-        'householdRecs',
         'discoverShelves',
+        'householdRecs',
         'upcoming',
         'recentDownloads',
         'requests',
@@ -58,8 +55,6 @@ export function defaultDashboards(): HomeDashboard[] {
       name: 'Ops',
       tagline: 'Queue health, transfers, and the stack at a glance.',
       widgets: widgetsFrom([
-        'hero',
-        'statusRibbon',
         'servicesOverview',
         'transferSpeeds',
         'storage',

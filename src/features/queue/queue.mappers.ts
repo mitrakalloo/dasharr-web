@@ -93,6 +93,7 @@ export function mapArrQueueItem(
     arrService: kind,
     arrServiceId: serviceId,
     arrQueueId: String(item.id),
+    arrSearchId: kind === 'sonarr' ? item.episodeId : kind === 'radarr' ? item.movieId : undefined,
     clientName: item.downloadClient,
     indexerName: item.indexer,
     downloadHash: item.downloadId?.toLowerCase(),

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Film } from 'lucide-react'
 import { toast } from 'sonner'
 
@@ -32,6 +32,7 @@ import { useConfigStore } from '@/stores/configStore'
 
 export function TitleDetailPage() {
   const { id = '' } = useParams()
+  const [searchParams, setSearchParams] = useSearchParams()
   const navigate = useNavigate()
   const { isDemo } = useConfiguredStack()
   const settings = useConfigStore((state) => state.settings)
@@ -45,20 +46,35 @@ export function TitleDetailPage() {
   const [seasonNumber, setSeasonNumber] = useState(1)
   const [pickerEpisode, setPickerEpisode] = useState<TitleEpisode | null>(null)
   const [moviePickerOpen, setMoviePickerOpen] = useState(false)
+  const [seasonPickerNumber, setSeasonPickerNumber] = useState<number | null>(null)
   const [editOpen, setEditOpen] = useState(false)
 
   useEffect(() => {
     if (detail.status !== 'success') return
     setMonitored(detail.data.monitored)
-    setSeasonNumber((prev) => {
-      if (detail.data.seasons?.some((s) => s.seasonNumber === prev)) return prev
-      return (
-        detail.data.seasons?.find((season) => season.episodes.length > 0)?.seasonNumber ??
-        detail.data.seasons?.[0]?.seasonNumber ??
-        1
-      )
-    })
-  }, [detail])
+    const fallbackSeason =
+      detail.data.seasons?.find((season) => season.episodes.length > 0)?.seasonNumber ??
+      detail.data.seasons?.[0]?.seasonNumber ??
+      1
+    setSeasonNumber((prev) =>
+      detail.data.seasons?.some((s) => s.seasonNumber === prev) ? prev : fallbackSeason,
+    )
+    if (searchParams.get('manual') === '1' && !isDemo && search.canSearch) {
+      if (detail.data.kind === 'series') {
+        const latestSeason =
+          detail.data.seasons
+            ?.filter((s) => s.seasonNumber > 0)
+            .sort((a, b) => b.seasonNumber - a.seasonNumber)[0]?.seasonNumber ?? fallbackSeason
+        setSeasonNumber(latestSeason)
+        setSeasonPickerNumber(latestSeason)
+      } else {
+        setMoviePickerOpen(true)
+      }
+      const next = new URLSearchParams(searchParams)
+      next.delete('manual')
+      setSearchParams(next, { replace: true })
+    }
+  }, [detail, isDemo, search.canSearch, searchParams, setSearchParams])
 
   if (detail.status === 'loading' || detail.status === 'idle') {
     return <PageSkeleton variant="detail" />
@@ -161,12 +177,16 @@ export function TitleDetailPage() {
             <TitleOverview overview={title.overview} path={title.path} />
             <TitleDetailActions
               kind={title.kind}
+              seasonNumber={title.kind === 'series' ? seasonNumber : undefined}
               liveSearch={liveSearch}
               isDemo={isDemo}
               canManage={!isDemo && manage.canManage}
               canEdit={canEdit}
               onEdit={() => setEditOpen(true)}
-              onManualSearch={() => setMoviePickerOpen(true)}
+              onManualSearch={() => {
+                if (title.kind === 'series') setSeasonPickerNumber(seasonNumber)
+                else setMoviePickerOpen(true)
+              }}
               onAutoSearch={() => {
                 const run =
                   search.parsed?.service === 'lidarr'
@@ -216,10 +236,12 @@ export function TitleDetailPage() {
       <TitleReleasePickers
         pickerEpisode={pickerEpisode}
         moviePickerOpen={moviePickerOpen}
+        seasonPickerNumber={seasonPickerNumber}
         titleLabel={title.title}
         search={search}
         onCloseEpisode={() => setPickerEpisode(null)}
         onCloseMovie={() => setMoviePickerOpen(false)}
+        onCloseSeason={() => setSeasonPickerNumber(null)}
       />
 
       {canEdit ? (

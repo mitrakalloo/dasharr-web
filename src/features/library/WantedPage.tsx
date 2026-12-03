@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import {
   CheckSquare,
@@ -18,6 +18,7 @@ import { PageHeader } from '@/components/ui/PageHeader'
 import { PageSkeleton } from '@/components/ui/PageSkeleton'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { titlePath } from '@/data/demoTitles'
+import { ReleasePickerSheet } from '@/features/title/ReleasePickerSheet'
 import { useConfiguredStack } from '@/hooks/useConfiguredStack'
 import {
   useWantedMissing,
@@ -26,8 +27,17 @@ import {
 } from '@/hooks/useWantedMissing'
 import { serviceAccent } from '@/lib/serviceColors'
 import { commandLidarrAlbumSearch } from '@/lib/services/lidarr.releases'
-import { commandRadarrMoviesSearch } from '@/lib/services/radarr'
-import { commandSonarrEpisodeSearch } from '@/lib/services/sonarr'
+import {
+  commandRadarrMoviesSearch,
+  grabRadarrRelease,
+  searchRadarrMovieReleases,
+} from '@/lib/services/radarr'
+import {
+  commandSonarrEpisodeSearch,
+  grabSonarrRelease,
+  searchSonarrEpisodeReleases,
+  type ArrRelease,
+} from '@/lib/services/sonarr'
 import { useConfigStore } from '@/stores/configStore'
 
 export function WantedPage() {
@@ -44,6 +54,28 @@ export function WantedPage() {
   const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set())
   const [busyBulk, setBusyBulk] = useState(false)
   const [busyRowId, setBusyRowId] = useState<string | null>(null)
+  const [pickerItem, setPickerItem] = useState<WantedItem | null>(null)
+
+  const loadPickerReleases = useCallback(async (): Promise<ArrRelease[]> => {
+    if (!pickerItem) return []
+    const service = services.find((item) => item.id === pickerItem.serviceId)
+    if (!service) return []
+    return pickerItem.service === 'sonarr'
+      ? searchSonarrEpisodeReleases(settings, service, pickerItem.rawItemId)
+      : searchRadarrMovieReleases(settings, service, pickerItem.rawItemId)
+  }, [pickerItem, services, settings])
+
+  const grabPickerRelease = useCallback(
+    async (release: ArrRelease) => {
+      if (!pickerItem) return
+      const service = services.find((item) => item.id === pickerItem.serviceId)
+      if (!service) return
+      if (pickerItem.service === 'sonarr') await grabSonarrRelease(settings, service, release)
+      else await grabRadarrRelease(settings, service, release)
+      toast.success(`Grabbed ${release.title}`)
+    },
+    [pickerItem, services, settings],
+  )
 
   function setMode(next: WantedMode) {
     setSelectedIds(new Set())
@@ -297,10 +329,16 @@ export function WantedPage() {
 
                 <div className="flex shrink-0 items-center gap-1">
                   <IconButton
-                    label={`Search ${item.title}`}
+                    label={`Search releases for ${item.title}`}
                     size="sm"
                     disabled={busyRowId === item.id}
-                    onClick={() => void handleSearchOne(item)}
+                    onClick={() => {
+                      if (item.service === 'sonarr' || item.service === 'radarr') {
+                        setPickerItem(item)
+                        return
+                      }
+                      void handleSearchOne(item)
+                    }}
                   >
                     <Search className="size-4" />
                   </IconButton>
@@ -318,6 +356,15 @@ export function WantedPage() {
           })}
         </div>
       )}
+
+      <ReleasePickerSheet
+        open={Boolean(pickerItem)}
+        title={pickerItem ? `${pickerItem.title} · ${pickerItem.subtitle}` : 'Releases'}
+        onClose={() => setPickerItem(null)}
+        loadReleases={loadPickerReleases}
+        onGrab={grabPickerRelease}
+        onAutoSearch={pickerItem ? () => handleSearchOne(pickerItem) : undefined}
+      />
     </div>
   )
 }

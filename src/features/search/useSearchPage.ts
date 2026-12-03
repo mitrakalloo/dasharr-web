@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 
-import { DEMO_SEARCH } from '@/data/demoDashboard'
+import { DEMO_SEARCH, DEMO_SEERR_REQUESTS } from '@/data/demoDashboard'
 import { useConfiguredStack } from '@/hooks/useConfiguredStack'
 import { useDiscoverShelves } from '@/hooks/useDiscoverShelves'
 import {
@@ -10,10 +10,11 @@ import {
   type MediaSearchItem,
   type SearchServiceFilter,
 } from '@/hooks/useMediaSearch'
+import { useSeerrRequests } from '@/hooks/useSeerrRequests'
 import type { DiscoverCard } from '@/lib/services/seerr.discover'
 import type { ServiceType } from '@/types/config'
 
-export const SEARCH_SCOPES = ['All', 'Series', 'Movies', 'Music', 'Books'] as const
+export const SEARCH_SCOPES = ['All', 'Movies', 'Series', 'Music', 'Books'] as const
 export type SearchScope = (typeof SEARCH_SCOPES)[number]
 
 export function useSearchPage() {
@@ -31,7 +32,21 @@ export function useSearchPage() {
   const [sheetOpen, setSheetOpen] = useState(false)
   const live = useMediaSearch(!isDemo, query, serviceFilter)
   const discover = useDiscoverShelves(!isDemo && has('seerr') && !query.trim())
+  const seerrRequests = useSeerrRequests(!isDemo && has('seerr'))
   const showDiscover = !isDemo && has('seerr') && !query.trim()
+
+  const availableScopes = useMemo<SearchScope[]>(() => {
+    const list: SearchScope[] = ['All', 'Movies', 'Series']
+    if (has('lidarr')) list.push('Music')
+    if (has('readarr')) list.push('Books')
+    return list
+  }, [has])
+
+  const pendingRequests = useMemo(() => {
+    if (isDemo) return DEMO_SEERR_REQUESTS.filter((item) => item.status === 'pending')
+    if (seerrRequests.status !== 'success') return []
+    return seerrRequests.data.filter((item) => item.status === 'pending')
+  }, [isDemo, seerrRequests])
 
   const demoItems: MediaSearchItem[] = DEMO_SEARCH.filter((item) => {
     const matchesQuery = item.title.toLowerCase().includes(query.trim().toLowerCase())
@@ -98,6 +113,7 @@ export function useSearchPage() {
     setQuery,
     scope,
     setScope,
+    availableScopes,
     serviceFilter,
     setServiceFilter,
     serviceChips,
@@ -108,6 +124,9 @@ export function useSearchPage() {
     showDiscover,
     demoItems,
     liveItems,
+    pendingRequests,
+    approveRequest: isDemo ? undefined : seerrRequests.approve,
+    declineRequest: isDemo ? undefined : seerrRequests.decline,
     handleDiscoverSelect,
   }
 }

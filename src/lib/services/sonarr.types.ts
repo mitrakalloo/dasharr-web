@@ -51,6 +51,7 @@ export interface ArrQueueItem {
   title: string
   status: string
   seriesId?: number
+  episodeId?: number
   movieId?: number
   albumId?: number
   downloadId?: string

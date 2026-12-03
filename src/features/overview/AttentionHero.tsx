@@ -1,6 +1,5 @@
-import { AlertTriangle, Check, CheckCircle2, Inbox, RotateCcw, X } from 'lucide-react'
+import { AlertTriangle, Check, Inbox, RotateCcw, X } from 'lucide-react'
 
-import { Badge } from '@/components/ui/Badge'
 import { IconButton } from '@/components/ui/IconButton'
 import { PosterThumb } from '@/components/ui/PosterThumb'
 import type { AttentionItem } from '@/features/overview/useAttentionItems'
@@ -19,28 +18,7 @@ function kindIcon(kind: AttentionItem['kind']) {
 }
 
 export function AttentionHero({ items, busyId }: AttentionHeroProps) {
-  if (items.length === 0) {
-    return (
-      <div className="panel flex items-center justify-between gap-3 rounded-[var(--radius-2xl)] px-4 py-3">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-[var(--color-success-muted)] text-[var(--color-success)]">
-            <CheckCircle2 className="size-4" aria-hidden />
-          </span>
-          <div className="min-w-0">
-            <p className="truncate text-sm font-semibold tracking-tight text-[var(--color-foreground)]">
-              All clear
-            </p>
-            <p className="truncate text-xs text-[var(--color-muted-foreground)]">
-              No stalled transfers, warnings, or pending requests
-            </p>
-          </div>
-        </div>
-        <Badge tone="success" dot>
-          Healthy
-        </Badge>
-      </div>
-    )
-  }
+  if (items.length === 0) return null
 
   return (
     <section

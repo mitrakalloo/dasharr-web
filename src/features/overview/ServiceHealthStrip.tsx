@@ -1,20 +1,38 @@
 import { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ArrowDown, HardDrive } from 'lucide-react'
+import { ArrowDown, HardDrive, Tv } from 'lucide-react'
 
 import { ServiceStatusPill } from '@/components/media/ServiceStatusPill'
 import { DEMO_SERVICES, DEMO_STORAGE } from '@/data/demoDashboard'
-import { useAggregateDownloadSpeed } from '@/hooks/useAggregateDownloadSpeed'
+import {
+  servicePillDestination,
+  servicePillMetric,
+} from '@/features/overview/serviceHealthStrip.helpers'
+import {
+  useAggregateDownloadSpeed,
+  useAggregateUploadSpeed,
+} from '@/hooks/useAggregateDownloadSpeed'
 import { useConfiguredStack } from '@/hooks/useConfiguredStack'
 import { useDiskSpace } from '@/hooks/useDiskSpace'
+import { useSeerrRequests } from '@/hooks/useSeerrRequests'
 import { useStackHealth } from '@/hooks/useStackHealth'
+import { useTautulliSessions } from '@/hooks/useTautulliSessions'
 
 export function ServiceHealthStrip() {
   const navigate = useNavigate()
-  const { isDemo, hydrated } = useConfiguredStack()
+  const { isDemo, hydrated, has } = useConfiguredStack()
   const { services, health } = useStackHealth()
-  const speed = useAggregateDownloadSpeed()
+  const downSpeed = useAggregateDownloadSpeed()
+  const upSpeed = useAggregateUploadSpeed()
   const disk = useDiskSpace(!isDemo)
+  const seerr = useSeerrRequests(!isDemo && has('seerr'))
+  const tautulli = useTautulliSessions(!isDemo && has('tautulli'))
+
+  const pendingRequests =
+    seerr.status === 'success'
+      ? seerr.data.filter((item) => item.status === 'pending').length
+      : 0
+  const activeStreams = tautulli.items.length
 
   const freeSpaceLabel = useMemo(() => {
     const volumes = isDemo ? DEMO_STORAGE : disk.status === 'success' ? disk.data : []
@@ -33,7 +51,12 @@ export function ServiceHealthStrip() {
     )
   }
 
-  const speedLabel = speed > 0 ? `${speed.toFixed(1)} MB/s` : 'Idle'
+  const transferMetric =
+    downSpeed > 0
+      ? `↓ ${downSpeed.toFixed(1)} MB/s`
+      : upSpeed > 0
+        ? `↑ ${upSpeed.toFixed(1)} MB/s`
+        : 'Idle'
 
   return (
     <div
@@ -44,10 +67,21 @@ export function ServiceHealthStrip() {
         name="Transfers"
         accent="#10B981"
         status="metric"
-        metric={`↓ ${speedLabel}`}
+        metric={transferMetric}
         icon={<ArrowDown className="size-4" />}
         onClick={() => navigate('/queue')}
       />
+
+      {!isDemo && has('tautulli') ? (
+        <ServiceStatusPill
+          name="Streams"
+          accent="#38BDF8"
+          status="metric"
+          metric={activeStreams > 0 ? `${activeStreams} live` : 'Idle'}
+          icon={<Tv className="size-4" />}
+          onClick={() => navigate('/activity')}
+        />
+      ) : null}
 
       {freeSpaceLabel ? (
         <ServiceStatusPill
@@ -80,6 +114,13 @@ export function ServiceHealthStrip() {
                 : state.status === 'success'
                   ? 'online'
                   : 'offline'
+            const baseMetric =
+              state?.status === 'success'
+                ? state.label
+                : state?.status === 'error'
+                  ? 'Offline'
+                  : 'Checking…'
+
             return (
               <ServiceStatusPill
                 key={service.id}
@@ -87,16 +128,15 @@ export function ServiceHealthStrip() {
                 serviceType={service.type}
                 status={status}
                 metric={
-                  state?.status === 'success'
-                    ? state.label
-                    : state?.status === 'error'
-                      ? 'Offline'
-                      : 'Checking…'
+                  status === 'online'
+                    ? servicePillMetric(service.type, baseMetric, {
+                        pendingRequests,
+                        activeStreams,
+                      })
+                    : baseMetric
                 }
                 latencyMs={state?.status === 'success' ? state.latencyMs : undefined}
-                onClick={() =>
-                  navigate(service.type === 'seerr' ? '/requests' : `/service/${service.id}`)
-                }
+                onClick={() => navigate(servicePillDestination(service))}
               />
             )
           })}

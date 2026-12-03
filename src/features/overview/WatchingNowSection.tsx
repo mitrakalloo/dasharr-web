@@ -23,8 +23,8 @@ export function WatchingNowSection({ enabled }: WatchingNowSectionProps) {
       <SectionHeader
         title="Watching now"
         count={watching.items.length}
-        actionLabel="Queue"
-        actionTo="/queue?filter=watching"
+        actionLabel="Streams & stats"
+        actionTo="/activity"
       />
       {watching.status === 'loading' ? (
         <div className="skeleton h-24 rounded-[var(--radius-2xl)]" />
@@ -46,8 +46,10 @@ export function WatchingNowSection({ enabled }: WatchingNowSectionProps) {
         <EmptyState
           compact
           icon={<Tv className="size-5" aria-hidden />}
-          title="Nobody watching"
-          description="Active Plex streams from Tautulli appear here."
+          title="Nobody watching right now"
+          description="Active Plex streams appear here — or view user stats and watch history."
+          actionLabel="User stats & history"
+          actionTo="/activity"
         />
       )}
     </section>

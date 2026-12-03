@@ -76,8 +76,9 @@ export async function delugeRemove(
   settings: AppSettings,
   service: ServiceConfig,
   hashes: string[],
+  deleteFiles = false,
 ) {
   for (const hash of hashes) {
-    await delugeRpc(settings, service, 'core.remove_torrent', [hash, false])
+    await delugeRpc(settings, service, 'core.remove_torrent', [hash, deleteFiles])
   }
 }

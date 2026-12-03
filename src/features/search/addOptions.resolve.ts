@@ -27,6 +27,10 @@ export function resolveAddOptions(
     monitored: defaults.monitored,
     searchNow: defaults.searchNow,
     serverId: defaults.serverId ?? bundle.defaultServerId,
-    is4k: defaults.prefer4k,
+    is4k: bundle.has4kServer ? defaults.prefer4k : false,
+    seasons:
+      bundle.mode === 'request' && bundle.availableSeasons && bundle.availableSeasons.length > 0
+        ? 'all'
+        : undefined,
   }
 }

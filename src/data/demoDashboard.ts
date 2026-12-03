@@ -35,7 +35,7 @@ export type DemoQueueItem = {
   eta: string
   speed: string
   size: string
-  status: 'downloading' | 'paused' | 'queued' | 'request' | 'watching'
+  status: 'downloading' | 'paused' | 'queued' | 'seeding' | 'request' | 'watching'
   service:
     | 'sonarr'
     | 'radarr'
@@ -58,11 +58,14 @@ export type DemoQueueItem = {
   arrService?: 'sonarr' | 'radarr' | 'lidarr'
   arrServiceId?: string
   arrQueueId?: string
+  /** Sonarr episodeId / Radarr movieId for triggering replacement search after blocklist */
+  arrSearchId?: number
   clientName?: string
   indexerName?: string
   downloadHash?: string
   seeds?: number
   peers?: number
+  ratio?: number
   uploadSpeed?: string
   /** Raw client/arr warning state for Attention Hero & inline diagnostics */
   warningKind?: 'stalled' | 'import' | 'error'

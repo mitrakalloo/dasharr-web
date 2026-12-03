@@ -2,12 +2,14 @@ import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import type { QueueFilter } from '@/features/queue/useQueuePage'
 
 const FILTER_LABELS: Record<QueueFilter, string> = {
-  all: 'All',
+  active: 'Active',
   downloading: 'Downloads',
+  seeding: 'Seeding',
   paused: 'Paused',
   queued: 'Queued',
-  requests: 'Waiting approval',
-  watching: 'Now playing',
+  requests: 'Requests',
+  watching: 'Streams',
+  all: 'All',
 }
 
 interface QueueFilterBarProps {

@@ -25,7 +25,7 @@ export function OverviewPage() {
     queueItems: o.queueItems,
     seerrRequests: home.seerr.status === 'success' ? home.seerr.data : [],
     onRetryQueue: (item) => o.retryItem(item),
-    onBlocklistQueue: (item) => o.removeItem(item, true),
+    onBlocklistQueue: (item) => o.removeItem(item, { blocklist: true, searchAgain: true }),
     onApproveRequest: home.seerr.approve,
     onDeclineRequest: home.seerr.decline,
   })
@@ -53,9 +53,11 @@ export function OverviewPage() {
         <ServiceHealthStrip />
       </motion.div>
 
-      <motion.div variants={staggerItem}>
-        <AttentionHero items={attention.items} busyId={attention.busyId} />
-      </motion.div>
+      {attention.items.length > 0 ? (
+        <motion.div variants={staggerItem}>
+          <AttentionHero items={attention.items} busyId={attention.busyId} />
+        </motion.div>
+      ) : null}
 
       <motion.div variants={staggerItem}>
         <HomeDashboardSwitcher

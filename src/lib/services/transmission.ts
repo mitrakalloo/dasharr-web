@@ -95,6 +95,7 @@ export async function transmissionRemove(
   settings: AppSettings,
   service: ServiceConfig,
   ids: number[],
+  deleteFiles = false,
 ) {
-  await rpc(settings, service, 'torrent-remove', { ids, 'delete-local-data': false })
+  await rpc(settings, service, 'torrent-remove', { ids, 'delete-local-data': deleteFiles })
 }

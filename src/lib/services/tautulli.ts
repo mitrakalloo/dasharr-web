@@ -30,6 +30,7 @@ export interface TautulliSession {
 export interface TautulliHistoryEntry {
   id?: number
   reference_id?: number
+  user_id?: number
   user?: string
   friendly_name?: string
   full_title?: string
@@ -47,8 +48,22 @@ export interface TautulliHistoryEntry {
   transcode_decision?: string
 }
 
+export interface TautulliUserStat {
+  user_id?: number
+  username?: string
+  friendly_name?: string
+  user_thumb?: string
+  plays?: number
+  duration?: number
+  last_seen?: number
+  last_played?: string
+  transcode_decision?: string
+  is_active?: number
+}
+
 export interface TautulliHomeStatRow {
   title?: string
+  user_id?: number
   user?: string
   friendly_name?: string
   total_plays?: number
@@ -95,14 +110,36 @@ export async function getTautulliHistory(
   settings: AppSettings,
   service: ServiceConfig,
   length = 25,
+  userId?: number,
 ) {
+  const userParam = userId ? `&user_id=${encodeURIComponent(String(userId))}` : ''
   const payload = await serviceJson<TautulliEnvelope<{ data?: TautulliHistoryEntry[] }>>(
     settings,
     service,
-    cmdPath(service, 'get_history', `&length=${length}`),
+    cmdPath(service, 'get_history', `&length=${length}${userParam}`),
   )
   if (payload.response.result !== 'success') {
     throw new Error(payload.response.message ?? 'Tautulli history failed')
+  }
+  return payload.response.data?.data ?? []
+}
+
+export async function getTautulliUsersTable(
+  settings: AppSettings,
+  service: ServiceConfig,
+  length = 25,
+) {
+  const payload = await serviceJson<TautulliEnvelope<{ data?: TautulliUserStat[] }>>(
+    settings,
+    service,
+    cmdPath(
+      service,
+      'get_users_table',
+      `&length=${length}&order_column=plays&order_dir=desc`,
+    ),
+  )
+  if (payload.response.result !== 'success') {
+    throw new Error(payload.response.message ?? 'Tautulli users table failed')
   }
   return payload.response.data?.data ?? []
 }

@@ -260,7 +260,7 @@ export function useMediaSearch(
       setBundle(null)
       const mediaType =
         item.type === 'series' ? 'tv' : item.type === 'album' ? 'album' : item.type === 'book' ? 'book' : 'movie'
-      const next = await fetchAddOptionsBundle(settings, service, mediaType)
+      const next = await fetchAddOptionsBundle(settings, service, mediaType, item.tmdbId)
       setBundle(next)
     },
     [settings, seerr, sonarr, radarr, lidarr, readarr, whisparr],

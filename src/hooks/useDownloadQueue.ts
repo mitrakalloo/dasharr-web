@@ -35,9 +35,17 @@ import {
   deleteLidarrQueueItem,
   getLidarrQueue,
 } from '@/lib/services/lidarr'
-import { deleteRadarrQueueItem, getRadarrQueue } from '@/lib/services/radarr'
+import {
+  commandRadarrMoviesSearch,
+  deleteRadarrQueueItem,
+  getRadarrQueue,
+} from '@/lib/services/radarr'
 import { getSabQueue, sabDelete, sabForceRetry, sabPause, sabResume } from '@/lib/services/sabnzbd'
-import { deleteSonarrQueueItem, getSonarrQueue } from '@/lib/services/sonarr'
+import {
+  commandSonarrEpisodeSearch,
+  deleteSonarrQueueItem,
+  getSonarrQueue,
+} from '@/lib/services/sonarr'
 import {
   getTransmissionTorrents,
   transmissionPause,
@@ -46,6 +54,12 @@ import {
 } from '@/lib/services/transmission'
 import { useConfigStore } from '@/stores/configStore'
 import type { ServiceConfig } from '@/types/config'
+
+export interface QueueRemoveOptions {
+  blocklist?: boolean
+  deleteFiles?: boolean
+  searchAgain?: boolean
+}
 
 const DOWNLOAD_TYPES = new Set([
   'qbittorrent',
@@ -197,7 +211,12 @@ export function useDownloadQueue(enabled: boolean) {
   )
 
   const removeItem = useCallback(
-    async (item: DemoQueueItem, blocklist = false) => {
+    async (item: DemoQueueItem, rawOptions: boolean | QueueRemoveOptions = false) => {
+      const opts: QueueRemoveOptions =
+        typeof rawOptions === 'boolean' ? { blocklist: rawOptions } : rawOptions
+      const blocklist = Boolean(opts.blocklist)
+      const deleteFiles = Boolean(opts.deleteFiles)
+      const searchAgain = opts.searchAgain ?? blocklist
       const useArr = Boolean(blocklist && item.arrServiceId && item.arrQueueId)
       const serviceId = useArr ? item.arrServiceId : item.clientServiceId
       const targetId = useArr ? item.arrQueueId : item.clientItemId
@@ -210,27 +229,44 @@ export function useDownloadQueue(enabled: boolean) {
 
       setHiddenIds((prev) => ({ ...prev, [item.id]: true }))
       try {
+        let searched = false
         if (service.type === 'qbittorrent') {
-          await qbitDelete(settings, service, targetId, false)
+          await qbitDelete(settings, service, targetId, deleteFiles)
         } else if (service.type === 'sabnzbd') {
           await sabDelete(settings, service, targetId)
         } else if (service.type === 'transmission') {
-          await transmissionRemove(settings, service, [Number(targetId)])
+          await transmissionRemove(settings, service, [Number(targetId)], deleteFiles)
         } else if (service.type === 'nzbget') {
           await nzbgetDelete(settings, service, Number(targetId))
         } else if (service.type === 'deluge') {
-          await delugeRemove(settings, service, [targetId])
+          await delugeRemove(settings, service, [targetId], deleteFiles)
         } else if (service.type === 'sonarr') {
           await deleteSonarrQueueItem(settings, service, Number(targetId), true, blocklist)
+          if (blocklist && searchAgain && item.arrSearchId) {
+            await commandSonarrEpisodeSearch(settings, service, [item.arrSearchId]).catch(() => undefined)
+            searched = true
+          }
         } else if (service.type === 'radarr') {
           await deleteRadarrQueueItem(settings, service, Number(targetId), true, blocklist)
+          if (blocklist && searchAgain && item.arrSearchId) {
+            await commandRadarrMoviesSearch(settings, service, [item.arrSearchId]).catch(() => undefined)
+            searched = true
+          }
         } else if (service.type === 'lidarr') {
           await deleteLidarrQueueItem(settings, service, Number(targetId), true, blocklist)
         } else {
           toast.message('Remove isn’t available for this download source')
           return
         }
-        toast.success(blocklist ? 'Removed & blocklisted release' : 'Removed from queue')
+        toast.success(
+          searched
+            ? 'Blocklisted & searching for a better release'
+            : blocklist
+              ? 'Removed & blocklisted release'
+              : deleteFiles
+                ? 'Removed transfer & deleted files'
+                : 'Removed from queue',
+        )
         state.refresh()
       } catch (error) {
         setHiddenIds((prev) => {

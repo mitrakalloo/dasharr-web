@@ -10,6 +10,10 @@ import {
   type DemoSeerrRequest,
 } from '@/data/demoDashboard'
 import { useArrHealthWarnings } from '@/hooks/useArrHealthWarnings'
+import { useDiskSpace } from '@/hooks/useDiskSpace'
+import { usePolling } from '@/hooks/usePolling'
+import { getBazarrWantedEpisodes, getBazarrWantedMovies } from '@/lib/services/bazarr'
+import { useConfigStore } from '@/stores/configStore'
 import type { ServiceType } from '@/types/config'
 
 export interface AttentionItem {
@@ -45,7 +49,25 @@ export function useAttentionItems({
   onDeclineRequest,
 }: UseAttentionItemsOptions) {
   const navigate = useNavigate()
+  const settings = useConfigStore((s) => s.settings)
+  const bazarr = useConfigStore((s) =>
+    s.services.find((service) => service.enabled && service.type === 'bazarr'),
+  )
   const arrHealth = useArrHealthWarnings(!isDemo)
+  const disk = useDiskSpace(!isDemo)
+  const bazarrMissing = usePolling(
+    `bazarr-missing:${bazarr?.id ?? 'none'}`,
+    async () => {
+      if (!bazarr) return 0
+      const [eps, movies] = await Promise.all([
+        getBazarrWantedEpisodes(settings, bazarr).catch(() => []),
+        getBazarrWantedMovies(settings, bazarr).catch(() => []),
+      ])
+      return eps.length + movies.length
+    },
+    120_000,
+    !isDemo && Boolean(bazarr),
+  )
   const [dismissed, setDismissed] = useState<Record<string, true>>({})
   const [busyId, setBusyId] = useState<string | null>(null)
 
@@ -163,11 +185,44 @@ export function useAttentionItems({
           onPrimary: () => navigate(`/service/${warning.serviceId}`),
         })
       }
+
+      if (disk.status === 'success') {
+        for (const volume of disk.data) {
+          const freeTb = Math.max(0, volume.totalTb - volume.usedTb)
+          const usedRatio = volume.totalTb > 0 ? volume.usedTb / volume.totalTb : 0
+          if (usedRatio < 0.9 && freeTb >= 0.1) continue
+          const id = `attn-disk-${volume.id}`
+          if (dismissed[id]) continue
+          list.push({
+            id,
+            kind: 'warning',
+            service: 'unraid',
+            title: `Low storage · ${volume.label}`,
+            detail: `${freeTb < 0.1 ? `${Math.round(freeTb * 1024)} GB` : `${freeTb.toFixed(2)} TB`} free (${Math.round(usedRatio * 100)}% used)`,
+            primaryLabel: 'Cleanup',
+            onPrimary: () => navigate('/storage'),
+          })
+        }
+      }
+
+      if (bazarrMissing.status === 'success' && bazarrMissing.data > 0 && !dismissed['attn-bazarr']) {
+        list.push({
+          id: 'attn-bazarr',
+          kind: 'warning',
+          service: 'bazarr',
+          title: `${bazarrMissing.data} missing subtitle${bazarrMissing.data === 1 ? '' : 's'}`,
+          detail: 'Episodes & movies awaiting subtitle download',
+          primaryLabel: 'Subtitles',
+          onPrimary: () => navigate('/subtitles'),
+        })
+      }
     }
 
     return list
   }, [
     arrHealth.warnings,
+    bazarrMissing,
+    disk,
     dismissed,
     isDemo,
     navigate,

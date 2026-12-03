@@ -41,8 +41,9 @@ export function useOverviewSections() {
   const showWatching = !isDemo && has('tautulli')
 
   const queuePreview = useMemo(() => {
-    if (isDemo) return DEMO_QUEUE.slice(0, 3)
-    return queue.items.slice(0, 3)
+    const items = isDemo ? DEMO_QUEUE : queue.items
+    const active = items.filter((item) => item.status !== 'seeding')
+    return (active.length > 0 ? active : items).slice(0, 3)
   }, [isDemo, queue.items])
 
   const upcoming = useMemo(() => {

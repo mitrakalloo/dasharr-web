@@ -1,4 +1,5 @@
 import { useCallback } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 
 import { parseLiveTitleId } from '@/lib/liveTitleId'
@@ -15,13 +16,16 @@ import {
 import {
   commandSonarrEpisodeSearch,
   commandSonarrSeasonSearch,
+  commandSonarrSeriesSearch,
   grabSonarrRelease,
   searchSonarrEpisodeReleases,
+  searchSonarrSeasonReleases,
   type ArrRelease,
 } from '@/lib/services/sonarr'
 import { useConfigStore } from '@/stores/configStore'
 
 export function useTitleSearchActions(titleId: string) {
+  const navigate = useNavigate()
   const settings = useConfigStore((state) => state.settings)
   const services = useConfigStore((state) => state.services)
   const parsed = parseLiveTitleId(titleId)
@@ -35,6 +39,16 @@ export function useTitleSearchActions(titleId: string) {
         throw new Error('Sonarr is required for episode search')
       }
       return searchSonarrEpisodeReleases(settings, service, episodeId)
+    },
+    [parsed, service, settings],
+  )
+
+  const searchSeasonReleases = useCallback(
+    async (seasonNumber: number): Promise<ArrRelease[]> => {
+      if (!parsed || parsed.service !== 'sonarr' || !service) {
+        throw new Error('Sonarr is required for season search')
+      }
+      return searchSonarrSeasonReleases(settings, service, parsed.numericId, seasonNumber)
     },
     [parsed, service, settings],
   )
@@ -65,9 +79,14 @@ export function useTitleSearchActions(titleId: string) {
       } else {
         throw new Error('Grab isn’t supported for this service yet')
       }
-      toast.success('Release grabbed')
+      toast.success('Release grabbed — sent to download client', {
+        action: {
+          label: 'Activity',
+          onClick: () => navigate('/queue'),
+        },
+      })
     },
-    [parsed, service, settings],
+    [parsed, service, settings, navigate],
   )
 
   const autoSearchEpisodes = useCallback(
@@ -92,6 +111,14 @@ export function useTitleSearchActions(titleId: string) {
     [parsed, service, settings],
   )
 
+  const autoSearchSeries = useCallback(async () => {
+    if (!parsed || parsed.service !== 'sonarr' || !service) {
+      throw new Error('Sonarr is required')
+    }
+    await commandSonarrSeriesSearch(settings, service, parsed.numericId)
+    toast.success('Series auto-search queued')
+  }, [parsed, service, settings])
+
   const autoSearchMovie = useCallback(async () => {
     if (!parsed || parsed.service !== 'radarr' || !service) {
       throw new Error('Radarr is required')
@@ -112,11 +139,13 @@ export function useTitleSearchActions(titleId: string) {
     parsed,
     canSearch: Boolean(service && parsed),
     searchEpisodeReleases,
+    searchSeasonReleases,
     searchMovieReleases,
     searchAlbumReleases,
     grabRelease,
     autoSearchEpisodes,
     autoSearchSeason,
+    autoSearchSeries,
     autoSearchMovie,
     autoSearchAlbum,
   }

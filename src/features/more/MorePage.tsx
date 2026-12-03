@@ -1,20 +1,5 @@
 import { Link } from 'react-router-dom'
-import {
-  Activity,
-  CalendarDays,
-  Captions,
-  ChevronRight,
-  Clapperboard,
-  Compass,
-  FileInput,
-  HardDrive,
-  History,
-  Inbox,
-  LayoutDashboard,
-  Library,
-  Radar,
-  Settings,
-} from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 import { motion } from 'motion/react'
 
 import { Badge } from '@/components/ui/Badge'
@@ -22,101 +7,25 @@ import { PageHeader } from '@/components/ui/PageHeader'
 import { PageSkeleton } from '@/components/ui/PageSkeleton'
 import { SectionHeader } from '@/components/ui/SectionHeader'
 import { ArrOpsCard } from '@/features/more/ArrOpsCard'
+import { MORE_DESTINATION_LINKS } from '@/features/more/more.constants'
 import { MoreServicesList } from '@/features/more/MoreServicesList'
 import { useConfiguredStack } from '@/hooks/useConfiguredStack'
 import { useSeerrRequests } from '@/hooks/useSeerrRequests'
+import { useTautulliSessions } from '@/hooks/useTautulliSessions'
 import { staggerContainer, staggerItem } from '@/lib/motion'
-
-const links = [
-  {
-    to: '/calendar',
-    label: 'Schedule',
-    hint: 'Upcoming episodes, movies & albums',
-    icon: CalendarDays,
-    need: null,
-  },
-  {
-    to: '/requests',
-    label: 'Requests',
-    hint: 'Seerr approvals and issues',
-    icon: Inbox,
-    need: 'seerr' as const,
-  },
-  {
-    to: '/settings',
-    label: 'Settings',
-    hint: 'Services, connection test, theme & account',
-    icon: Settings,
-    need: null,
-  },
-  {
-    to: '/edit-home',
-    label: 'Edit desks',
-    hint: 'Dashboards, drag-and-drop widgets, presets',
-    icon: LayoutDashboard,
-    need: null,
-  },
-  {
-    to: '/discover',
-    label: 'Discover',
-    hint: 'Browse trending and popular',
-    icon: Compass,
-    need: 'seerr' as const,
-  },
-  {
-    to: '/indexers',
-    label: 'Indexers',
-    hint: 'Prowlarr browse and grab releases',
-    icon: Radar,
-    need: 'prowlarr' as const,
-  },
-  {
-    to: '/subtitles',
-    label: 'Subtitles',
-    hint: 'Bazarr wanted subtitles & search',
-    icon: Captions,
-    need: 'bazarr' as const,
-  },
-  {
-    to: '/activity',
-    label: 'Streams & stats',
-    hint: 'Tautulli live streams, history & 30-day stats',
-    icon: Activity,
-    need: 'tautulli' as const,
-  },
-  {
-    to: '/storage',
-    label: 'Storage & cleanup',
-    hint: 'Mounted volumes & largest media',
-    icon: HardDrive,
-    need: null,
-  },
-  { to: '/library', label: 'Library', hint: 'Browse, sort & filter *arr titles', icon: Library, need: null },
-  {
-    to: '/wanted',
-    label: 'Wanted',
-    hint: 'Missing & cutoff unmet media',
-    icon: Clapperboard,
-    need: null,
-  },
-  { to: '/history', label: 'History', hint: 'Grabs and imports', icon: History, need: null },
-  {
-    to: '/manual-import',
-    label: 'Manual import',
-    hint: 'Import completed downloads',
-    icon: FileInput,
-    need: null,
-  },
-]
 
 export function MorePage() {
   const { isDemo, has, hydrated } = useConfiguredStack()
   const seerr = useSeerrRequests(!isDemo && has('seerr'))
+  const tautulli = useTautulliSessions(!isDemo && has('tautulli'))
   const pending =
     seerr.status === 'success'
       ? seerr.data.filter((item) => item.status === 'pending').length
       : 0
-  const visible = links.filter((link) => link.need == null || isDemo || has(link.need))
+  const activeStreams = tautulli.items.length
+  const visible = MORE_DESTINATION_LINKS.filter(
+    (link) => link.need == null || isDemo || has(link.need),
+  )
 
   if (!hydrated) {
     return <PageSkeleton variant="list" />
@@ -133,7 +42,7 @@ export function MorePage() {
         <PageHeader
           eyebrow="Stack"
           title="Services"
-          description="Connected instances, schedules, library tools, and settings"
+          description="Connected instances, streams, library tools, and settings"
         />
       </motion.div>
 
@@ -163,6 +72,11 @@ export function MorePage() {
                       {link.to === '/requests' && pending > 0 ? (
                         <Badge tone="primary" className="tabular">
                           {pending}
+                        </Badge>
+                      ) : null}
+                      {link.to === '/activity' && activeStreams > 0 ? (
+                        <Badge tone="info" dot className="tabular">
+                          {activeStreams} live
                         </Badge>
                       ) : null}
                     </span>

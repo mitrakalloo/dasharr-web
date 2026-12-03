@@ -1,5 +1,6 @@
+import type { AddOptionsBundle, NamedOption } from '@/features/search/addOptions.types'
 import { serviceJson } from '@/lib/http/client'
-import type { NamedOption } from '@/features/search/addOptions.types'
+import { getSeerrTv } from '@/lib/services/seerr'
 import type { AppSettings, ServiceConfig } from '@/types/config'
 
 interface SeerrServiceRow {
@@ -16,16 +17,32 @@ export async function getSeerrRequestOptions(
   settings: AppSettings,
   service: ServiceConfig,
   mediaType: 'movie' | 'tv',
-) {
+  tmdbId?: number,
+): Promise<AddOptionsBundle> {
   const path = mediaType === 'tv' ? '/api/v1/service/sonarr' : '/api/v1/service/radarr'
-  const servers = await serviceJson<SeerrServiceRow[]>(settings, service, path)
-  const def = servers.find((row) => row.isDefault) ?? servers[0]
+  const [servers, tvDetails] = await Promise.all([
+    serviceJson<SeerrServiceRow[]>(settings, service, path),
+    mediaType === 'tv' && tmdbId
+      ? getSeerrTv(settings, service, tmdbId).catch(() => null)
+      : Promise.resolve(null),
+  ])
+
+  const availableSeasons =
+    tvDetails?.seasons
+      ?.map((season) => season.seasonNumber)
+      .filter((num) => Number.isInteger(num) && num > 0)
+      .sort((a, b) => a - b) ?? []
+
+  const def = servers.find((row) => row.isDefault && !row.is4k) ?? servers.find((row) => row.isDefault) ?? servers[0]
   if (!def) {
     return {
-      mode: 'request' as const,
+      mode: 'request',
+      mediaType,
       qualityProfiles: [] as NamedOption[],
       rootFolders: [] as NamedOption[],
       servers: [] as NamedOption[],
+      has4kServer: false,
+      availableSeasons,
     }
   }
 
@@ -52,10 +69,13 @@ export async function getSeerrRequestOptions(
   }))
 
   return {
-    mode: 'request' as const,
+    mode: 'request',
+    mediaType,
     qualityProfiles: profiles,
     rootFolders: folders,
-    servers: servers.map((row) => ({ id: row.id, name: row.name })),
+    servers: servers.map((row) => ({ id: row.id, name: row.name, is4k: Boolean(row.is4k) })),
     defaultServerId: def.id,
+    has4kServer: servers.some((row) => Boolean(row.is4k)),
+    availableSeasons,
   }
 }
