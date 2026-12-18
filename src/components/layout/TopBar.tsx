@@ -3,8 +3,8 @@ import { AlertTriangle, Plus, Search, Settings } from 'lucide-react'
 
 import { DasharrWordmark } from '@/components/brand/DasharrMark'
 import { BandwidthPopover } from '@/components/layout/BandwidthPopover'
+import { Button } from '@/components/ui/Button'
 import { IconButton } from '@/components/ui/IconButton'
-import { Tooltip } from '@/components/ui/Tooltip'
 import { useScrollY } from '@/hooks/useScrollY'
 import { cn } from '@/lib/cn'
 
@@ -33,39 +33,26 @@ export function TopBar({
   onCommand,
   scrollTarget = null,
 }: TopBarProps) {
-  const scrolled = useScrollY(20, scrollTarget) > 0
+  const scrolled = useScrollY(16, scrollTarget) > 0
   const hasAlerts = healthTone === 'warning' || warningsCount > 0
 
   return (
     <header
       className={cn(
-        'z-30 shrink-0 border-b pl-[max(1rem,env(safe-area-inset-left,0px))] pr-[max(1rem,env(safe-area-inset-right,0px))] pt-[env(safe-area-inset-top,0px)] transition-[border-color,background-color,backdrop-filter] duration-300 ease-[var(--ease-out-expo)] sm:pl-[max(1.5rem,env(safe-area-inset-left,0px))] sm:pr-[max(1.5rem,env(safe-area-inset-right,0px))] lg:px-8',
-        scrolled
-          ? 'border-[var(--color-hairline)] bg-[var(--color-surface-header)] backdrop-blur-2xl'
-          : 'border-transparent bg-transparent',
+        'z-30 shrink-0 border-b border-[var(--color-hairline)] pl-[max(1rem,env(safe-area-inset-left,0px))] pr-[max(1rem,env(safe-area-inset-right,0px))] pt-[env(safe-area-inset-top,0px)] transition-colors duration-200 sm:pl-[max(1.5rem,env(safe-area-inset-left,0px))] sm:pr-[max(1.5rem,env(safe-area-inset-right,0px))] lg:px-8',
+        scrolled ? 'bg-[var(--color-surface-header)] backdrop-blur-xl' : 'bg-[var(--color-background)]',
       )}
     >
-      <div
-        className={cn(
-          'mx-auto flex max-w-[var(--content-max)] items-center gap-2.5 transition-[height] duration-300 ease-[var(--ease-out-expo)]',
-          scrolled ? 'h-14' : 'h-16',
-        )}
-      >
+      <div className="mx-auto flex h-15 max-w-[var(--content-max)] items-center gap-2.5">
         <div className="min-w-0 flex-1 lg:hidden">
           <Link to="/" aria-label="Dasharr Home" className="inline-flex">
-            <DasharrWordmark
-              compact
-              className={cn('transition-transform', scrolled && 'scale-95 origin-left')}
-            />
+            <DasharrWordmark compact />
           </Link>
         </div>
 
-        <div className="hidden min-w-0 flex-1 items-center gap-2.5 lg:flex">
-          <span className="font-display truncate text-[15px] font-semibold tracking-tight text-[var(--color-foreground)]">
+        <div className="hidden min-w-0 flex-1 items-baseline gap-3 lg:flex">
+          <span className="font-display truncate text-[15px] font-bold tracking-tight text-[var(--color-foreground)]">
             {title}
-          </span>
-          <span className="text-[var(--color-border-strong)]" aria-hidden>
-            /
           </span>
           <span className="truncate text-xs text-[var(--color-muted-foreground)]">{subtitle}</span>
         </div>
@@ -77,24 +64,25 @@ export function TopBar({
           onClick={onHealthClick}
           title="Open system health & alerts"
           className={cn(
-            'inline-flex min-h-9 max-w-[44%] cursor-pointer items-center gap-2 rounded-full border px-3 text-xs font-medium transition-[transform,background-color,border-color] duration-[var(--duration-fast)] active:scale-95 sm:max-w-none',
+            'inline-flex min-h-9 max-w-[44%] cursor-pointer items-center gap-2 rounded-[var(--radius-md)] border px-2.5 text-xs font-medium transition-colors sm:max-w-none',
             healthTone === 'warning'
-              ? 'border-[var(--color-destructive)]/30 bg-[var(--color-destructive-muted)] text-[var(--color-destructive)] hover:border-[var(--color-destructive)]/50'
+              ? 'border-[var(--color-destructive)]/35 bg-[var(--color-destructive-muted)] text-[var(--color-destructive)] hover:border-[var(--color-destructive)]/60'
               : warningsCount > 0
                 ? 'border-[var(--color-warning)]/35 bg-[var(--color-warning-muted)] text-[var(--color-warning)] hover:border-[var(--color-warning)]/60'
-                : 'border-[var(--color-success)]/30 bg-[var(--color-success-muted)] text-[var(--color-success)] hover:border-[var(--color-success)]/50',
+                : 'border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-foreground)] hover:border-[var(--color-border-strong)]',
           )}
         >
           {warningsCount > 0 && healthTone === 'ok' ? (
-            <AlertTriangle className="size-3.5 shrink-0" aria-hidden />
+            <AlertTriangle className="size-3.5 shrink-0" aria-hidden="true" />
           ) : (
             <span
               className={cn(
-                'size-2 shrink-0 rounded-full beacon-pulse',
+                'size-2 shrink-0 rounded-full',
                 healthTone === 'ok'
                   ? 'bg-[var(--color-success)]'
-                  : 'bg-[var(--color-destructive)]',
+                  : 'bg-[var(--color-destructive)] beacon-pulse',
               )}
+              aria-hidden="true"
             />
           )}
           <span className="truncate">
@@ -103,42 +91,42 @@ export function TopBar({
               : healthLabel}
           </span>
           {warningsCount > 0 && healthTone === 'warning' ? (
-            <span className="rounded-full bg-[var(--color-destructive)] px-1.5 py-0.5 text-[10px] font-semibold leading-none text-white tabular">
+            <span className="tabular rounded-[var(--radius-sm)] bg-[var(--color-destructive)] px-1.5 py-0.5 text-[10px] font-semibold leading-none text-white">
               +{warningsCount}
             </span>
           ) : null}
         </button>
 
-        <button
-          type="button"
+        <IconButton
+          label="Open command palette"
+          size="sm"
           onClick={onCommand}
-          className="hidden min-h-9 cursor-pointer items-center gap-2.5 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-card)] px-3 text-xs font-medium text-[var(--color-muted-foreground)] shadow-[var(--elevation-sm)] transition hover:border-[var(--color-border-strong)] hover:bg-[var(--color-card-elevated)] hover:text-[var(--color-foreground)] active:scale-95 md:inline-flex"
-          aria-label="Open command palette"
+          className="border border-[var(--color-border)] bg-[var(--color-card)] lg:hidden"
         >
-          <Search className="size-3.5" aria-hidden />
-          <span>Jump to…</span>
-          <kbd className="rounded border border-[var(--color-border)] bg-[var(--color-kbd-bg)] px-1.5 py-0.5 font-mono text-[10px]">
-            ⌘K
-          </kbd>
-        </button>
+          <Search className="size-4" aria-hidden="true" />
+        </IconButton>
 
-        <Tooltip label="Search & add media" side="bottom">
-          <IconButton
-            label="Add media"
-            tone="primary"
-            onClick={onAddMedia}
-            className="border border-[var(--color-primary)]/25 bg-[var(--color-primary-muted)] hover:bg-[var(--color-primary-container)]"
-          >
-            <Plus className="size-5" />
-          </IconButton>
-        </Tooltip>
+        <Button size="sm" variant="primary" onClick={onAddMedia} className="hidden sm:inline-flex">
+          <Plus className="size-4" aria-hidden="true" />
+          <span>Add media</span>
+        </Button>
+
+        <IconButton
+          label="Add media"
+          tone="primary"
+          size="sm"
+          onClick={onAddMedia}
+          className="border border-[var(--color-primary)]/30 bg-[var(--color-primary-muted)] sm:hidden"
+        >
+          <Plus className="size-4.5" aria-hidden="true" />
+        </IconButton>
 
         <Link
           to="/settings"
           aria-label="Settings"
-          className="inline-flex size-[var(--tap)] items-center justify-center rounded-[var(--radius-md)] text-[var(--color-muted-foreground)] transition-[transform,background-color,color] duration-[var(--duration-fast)] ease-[var(--ease-out-expo)] hover:bg-[var(--color-hover)] hover:text-[var(--color-foreground)] active:scale-95 lg:hidden"
+          className="inline-flex size-[var(--tap)] items-center justify-center rounded-[var(--radius-md)] text-[var(--color-muted-foreground)] transition-colors hover:bg-[var(--color-hover)] hover:text-[var(--color-foreground)] lg:hidden"
         >
-          <Settings className="size-5" />
+          <Settings className="size-5" aria-hidden="true" />
         </Link>
       </div>
     </header>

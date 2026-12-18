@@ -51,25 +51,25 @@ export function useHomePage() {
       label: 'Downloads',
       value: String(overview.queuePreview.length),
       to: '/queue?filter=downloading',
-      accent: '#60A5FA',
+      accent: '#5AAFE6',
     },
     {
       label: 'Waiting approval',
       value: String(pendingRequests),
       to: '/queue?filter=requests',
-      accent: '#F59E0B',
+      accent: '#E5A93B',
     },
     {
       label: 'Now playing',
       value: String(watching.items.length),
       to: '/queue?filter=watching',
-      accent: '#2DD4BF',
+      accent: '#2CC4B5',
     },
     {
-      label: 'Online',
+      label: 'Online services',
       value: String(onlineCount),
       to: '/more',
-      accent: '#34D399',
+      accent: '#3EC98F',
     },
   ]
 

@@ -99,33 +99,35 @@ export function StoragePage() {
       ) : (
         <>
           {volumes.length > 0 ? (
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
-              <div className="panel rounded-[var(--radius-xl)] px-4 py-3">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--color-muted-foreground)]">
+            <div className="panel grid grid-cols-2 divide-y divide-[var(--color-hairline)] overflow-hidden rounded-[var(--radius-xl)] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+              <div className="px-4 py-3.5">
+                <p className="text-xs font-medium text-[var(--color-muted-foreground)]">
                   Total capacity
                 </p>
-                <p className="tabular mt-1 text-lg font-semibold">{summary.totalTb.toFixed(1)} TB</p>
-              </div>
-              <div className="panel rounded-[var(--radius-xl)] px-4 py-3">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--color-muted-foreground)]">
-                  Used
+                <p className="font-display tabular mt-1 text-xl font-bold">
+                  {summary.totalTb.toFixed(1)} TB
                 </p>
-                <p className="tabular mt-1 text-lg font-semibold">{summary.usedTb.toFixed(1)} TB</p>
               </div>
-              <div className="panel rounded-[var(--radius-xl)] px-4 py-3">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--color-muted-foreground)]">
+              <div className="border-l border-[var(--color-hairline)] px-4 py-3.5 sm:border-l-0">
+                <p className="text-xs font-medium text-[var(--color-muted-foreground)]">Used</p>
+                <p className="font-display tabular mt-1 text-xl font-bold">
+                  {summary.usedTb.toFixed(1)} TB
+                </p>
+              </div>
+              <div className="px-4 py-3.5">
+                <p className="text-xs font-medium text-[var(--color-muted-foreground)]">
                   Free space
                 </p>
-                <p className="tabular mt-1 text-lg font-semibold text-[var(--color-success)]">
+                <p className="font-display tabular mt-1 text-xl font-bold text-[var(--color-success)]">
                   {summary.freeTb.toFixed(2)} TB
                 </p>
               </div>
-              <div className="panel rounded-[var(--radius-xl)] px-4 py-3">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--color-muted-foreground)]">
+              <div className="border-l border-[var(--color-hairline)] px-4 py-3.5 sm:border-l-0">
+                <p className="text-xs font-medium text-[var(--color-muted-foreground)]">
                   Utilization
                 </p>
                 <p
-                  className="tabular mt-1 text-lg font-semibold"
+                  className="font-display tabular mt-1 text-xl font-bold"
                   style={{ color: volumeTone(summary.pct) }}
                 >
                   {summary.pct}%

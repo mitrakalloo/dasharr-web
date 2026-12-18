@@ -54,29 +54,34 @@ export function UnifiedQueueCard({
     >
       <article
         className={cn(
-          'magnetic panel group rounded-[var(--radius-2xl)] p-3.5 hover:bg-[var(--color-card-elevated)]',
+          'magnetic panel group relative overflow-hidden rounded-[var(--radius-xl)] p-3.5',
           dense && 'p-3',
-          hasWarning && 'border-[var(--color-destructive)]/35',
+          hasWarning && 'border-[var(--color-destructive)]/40',
         )}
-        style={{ ['--glow' as string]: hasWarning ? '#EF4444' : accent }}
       >
+        <span
+          className="absolute bottom-0 left-0 top-0 w-[3px]"
+          style={{ backgroundColor: barColor }}
+          aria-hidden="true"
+        />
+
         <button
           type="button"
           onClick={onOpen}
           disabled={!onOpen}
           className={cn(
-            'flex w-full gap-3 text-left transition-transform duration-[var(--duration-fast)] ease-[var(--ease-out-expo)]',
-            onOpen ? 'cursor-pointer active:scale-[0.985]' : 'cursor-default',
+            'flex w-full gap-3 pl-1 text-left',
+            onOpen ? 'cursor-pointer' : 'cursor-default',
           )}
         >
           <PosterThumb
             src={item.poster}
             label={item.title}
             accent={accent}
-            className={cn('h-[76px] w-[52px]', dense && 'h-16 w-11')}
+            className={cn('h-[74px] w-[50px]', dense && 'h-16 w-11')}
           />
           <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-1">
               <Badge color={accent}>{primaryService}</Badge>
               {item.clientName && item.clientName.toLowerCase() !== primaryService ? (
                 <Badge color={serviceAccent(item.clientName.toLowerCase())}>{item.clientName}</Badge>
@@ -92,13 +97,13 @@ export function UnifiedQueueCard({
         </button>
 
         {item.warningMessage ? (
-          <div className="mt-2.5 flex items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-destructive)]/25 bg-[var(--color-destructive-muted)] px-2.5 py-1.5 text-[11px] font-medium text-[var(--color-destructive)]">
-            <AlertTriangle className="size-3.5 shrink-0" aria-hidden />
+          <div className="mt-2.5 ml-1 flex items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-destructive)]/30 bg-[var(--color-destructive-muted)] px-2.5 py-1.5 text-[11px] font-medium text-[var(--color-destructive)]">
+            <AlertTriangle className="size-3.5 shrink-0" aria-hidden="true" />
             <span className="truncate">{item.warningMessage}</span>
           </div>
         ) : null}
 
-        <div className="mt-3">
+        <div className="mt-3 pl-1">
           <div className="mb-1.5 flex items-center justify-between gap-2 text-xs">
             <span className="tabular font-semibold text-[var(--color-foreground)]">
               {seeding ? 'Seeding' : `${item.progress}%`}
@@ -107,7 +112,7 @@ export function UnifiedQueueCard({
               {seeding ? (
                 <>
                   {item.uploadSpeed ? `↑ ${item.uploadSpeed}` : '↑ 0 B/s'}
-                  {typeof item.ratio === 'number' ? ` · ${item.ratio.toFixed(2)}×` : ''}
+                  {typeof item.ratio === 'number' ? `  ${item.ratio.toFixed(2)}×` : ''}
                 </>
               ) : (
                 <>
@@ -120,12 +125,12 @@ export function UnifiedQueueCard({
           <ProgressBar value={item.progress} color={barColor} live={live} />
         </div>
 
-        <div className="mt-2.5 flex items-center justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-2 text-xs text-[var(--color-muted-foreground)]">
+        <div className="mt-2.5 flex items-center justify-between gap-2 pl-1">
+          <div className="flex min-w-0 items-center gap-2.5 text-xs text-[var(--color-muted-foreground)]">
             <span className="tabular truncate">{item.size}</span>
             {typeof item.seeds === 'number' ? (
               <span className="tabular inline-flex shrink-0 items-center gap-1">
-                <Users className="size-3" aria-hidden />
+                <Users className="size-3" aria-hidden="true" />
                 {item.seeds}/{item.peers ?? 0}
               </span>
             ) : null}

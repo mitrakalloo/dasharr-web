@@ -15,8 +15,8 @@ export const AVAILABILITY_STYLE: Record<
   }
 > = {
   available: { label: 'Available', tone: 'success', dot: true },
-  downloading: { label: 'Downloading', tone: 'info', color: '#10B981', dot: true },
+  downloading: { label: 'Downloading', tone: 'success', color: '#3EC98F', dot: true },
   monitored: { label: 'Monitored', tone: 'info', dot: true },
-  requested: { label: 'Requested', tone: 'primary', color: '#A855F7', dot: true },
-  requestable: { label: 'Available to Request', tone: 'neutral', color: '#A855F7' },
+  requested: { label: 'Requested', tone: 'primary', color: '#9C8DFF', dot: true },
+  requestable: { label: 'Requestable', tone: 'neutral', color: '#9C8DFF' },
 }

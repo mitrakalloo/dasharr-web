@@ -1,56 +1,44 @@
 import { Link } from 'react-router-dom'
-import { motion } from 'motion/react'
 
 import { Button } from '@/components/ui/Button'
-import { staggerContainer, staggerItem } from '@/lib/motion'
 
 const steps = [
-  { label: 'Add Sonarr or Radarr', hint: 'Library & calendar' },
-  { label: 'Connect a download client', hint: 'SABnzbd, qBittorrent, …' },
-  { label: 'Optional: Seerr', hint: 'Household requests' },
+  { label: 'Add Sonarr or Radarr', hint: 'Index your TV series, movies, and upcoming schedule' },
+  { label: 'Connect a download client', hint: 'Monitor and control SABnzbd, qBittorrent, or Transmission' },
+  { label: 'Optional: Connect Seerr or Tautulli', hint: 'Manage household requests and live streams' },
 ]
 
 export function OnboardingHome() {
   return (
-    <motion.section
-      className="panel-elevated space-y-6 rounded-[var(--radius-2xl)] p-6"
-      variants={staggerContainer}
-      initial="initial"
-      animate="animate"
-    >
-      <motion.div variants={staggerItem}>
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-primary)]">
-          Getting started
-        </p>
-        <h1 className="font-display mt-2 text-2xl font-semibold tracking-tight">
-          Connect your stack
+    <section className="panel mx-auto max-w-xl space-y-6 rounded-[var(--radius-2xl)] p-6 sm:p-8">
+      <div>
+        <p className="text-xs font-medium text-[var(--color-primary)]">Getting started</p>
+        <h1 className="font-display mt-1.5 text-2xl font-bold tracking-tight sm:text-3xl">
+          Connect your media stack
         </h1>
-        <p className="mt-2 text-sm leading-relaxed text-[var(--color-muted-foreground)]">
-          Dasharr stays empty until you add services. API keys are stored on the server — never in
-          this browser.
+        <p className="mt-2 max-w-[56ch] text-sm leading-relaxed text-[var(--color-muted-foreground)]">
+          Dasharr stays empty until you connect a service. API keys and credentials are stored on
+          your server and never exposed to the browser.
         </p>
-      </motion.div>
-      <motion.ol className="space-y-3" variants={staggerItem}>
+      </div>
+      <ol className="divide-y divide-[var(--color-hairline)] overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-muted)]/60">
         {steps.map((step, index) => (
-          <li
-            key={step.label}
-            className="flex gap-3 rounded-[var(--radius-lg)] border border-[var(--color-hairline)] bg-[var(--color-muted)]/50 px-3.5 py-3 text-sm"
-          >
-            <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary-muted)] text-xs font-bold text-[var(--color-secondary)]">
+          <li key={step.label} className="flex items-start gap-3.5 px-4 py-3.5 text-sm">
+            <span className="tabular flex size-6 shrink-0 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--color-primary)] text-xs font-bold text-[var(--color-on-primary)]">
               {index + 1}
             </span>
             <div>
-              <p className="font-medium tracking-tight">{step.label}</p>
-              <p className="text-xs text-[var(--color-muted-foreground)]">{step.hint}</p>
+              <p className="font-semibold tracking-tight text-[var(--color-foreground)]">
+                {step.label}
+              </p>
+              <p className="mt-0.5 text-xs text-[var(--color-muted-foreground)]">{step.hint}</p>
             </div>
           </li>
         ))}
-      </motion.ol>
-      <motion.div variants={staggerItem}>
-        <Link to="/settings?focus=services">
-          <Button className="w-full">Add your first service</Button>
-        </Link>
-      </motion.div>
-    </motion.section>
+      </ol>
+      <Link to="/settings?focus=services" className="block">
+        <Button className="w-full">Add your first service</Button>
+      </Link>
+    </section>
   )
 }

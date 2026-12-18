@@ -42,7 +42,7 @@ export function SegmentedControl<T extends string>({
           role="tablist"
           aria-label={ariaLabel}
           className={cn(
-            'inline-flex items-center rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-muted)] p-1',
+            'inline-flex items-center rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-muted)] p-0.5',
             className,
           )}
         >
@@ -56,7 +56,7 @@ export function SegmentedControl<T extends string>({
                 aria-selected={active}
                 onClick={() => onChange(option.value)}
                 className={cn(
-                  'relative inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-[var(--radius-md)] font-medium tracking-tight transition-[transform,color] duration-[var(--duration-fast)] ease-[var(--ease-out-expo)] active:scale-[0.97]',
+                  'relative inline-flex cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-[6px] font-medium tracking-tight transition-colors duration-[var(--duration-fast)]',
                   size === 'sm' ? 'min-h-8 px-3 text-xs' : 'min-h-9 px-3.5 text-sm',
                   active
                     ? 'text-[var(--color-foreground)]'
@@ -67,13 +67,13 @@ export function SegmentedControl<T extends string>({
                   <motion.span
                     layoutId={pillId}
                     transition={spring}
-                    className="absolute inset-0 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-card)] shadow-[var(--elevation-sm)]"
+                    className="absolute inset-0 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-card-elevated)] shadow-[var(--elevation-xs)]"
                   />
                 ) : null}
                 {option.icon ? <span className="relative z-10">{option.icon}</span> : null}
                 <span className="relative z-10">{option.label}</span>
                 {typeof option.count === 'number' && option.count > 0 ? (
-                  <span className="relative z-10 tabular rounded-full bg-[var(--color-primary-muted)] px-1.5 py-0.5 text-[10px] font-semibold leading-none text-[var(--color-primary)]">
+                  <span className="relative z-10 tabular rounded-[var(--radius-sm)] bg-[var(--color-primary-muted)] px-1.5 py-0.5 text-[10px] font-semibold leading-none text-[var(--color-primary)]">
                     {option.count}
                   </span>
                 ) : null}
@@ -106,10 +106,10 @@ export function SegmentedControl<T extends string>({
               aria-selected={active}
               onClick={() => onChange(option.value)}
               className={cn(
-                'relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border font-medium tracking-tight transition-[transform,color,border-color] duration-[var(--duration-fast)] ease-[var(--ease-out-expo)] active:scale-[0.96]',
+                'relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-[var(--radius-md)] border font-medium tracking-tight transition-colors duration-[var(--duration-fast)]',
                 size === 'sm' ? 'min-h-8 px-3 text-xs' : 'min-h-9 px-3.5 text-sm',
                 active
-                  ? 'border-transparent text-[var(--color-on-primary-container)]'
+                  ? 'border-transparent text-[var(--color-on-primary)]'
                   : 'border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-muted-foreground)] hover:border-[var(--color-border-strong)] hover:text-[var(--color-foreground)]',
               )}
             >
@@ -117,7 +117,7 @@ export function SegmentedControl<T extends string>({
                 <motion.span
                   layoutId={pillId}
                   transition={spring}
-                  className="absolute inset-0 rounded-full border border-[var(--color-primary)]/35 bg-[var(--color-primary-container)]"
+                  className="absolute inset-0 rounded-[var(--radius-md)] bg-[var(--color-primary)]"
                 />
               ) : null}
               {option.icon ? <span className="relative z-10">{option.icon}</span> : null}
@@ -125,9 +125,9 @@ export function SegmentedControl<T extends string>({
               {typeof option.count === 'number' ? (
                 <span
                   className={cn(
-                    'relative z-10 tabular rounded-full px-1.5 py-0.5 text-[10px] font-semibold leading-none',
+                    'relative z-10 tabular rounded-[var(--radius-sm)] px-1.5 py-0.5 text-[10px] font-semibold leading-none',
                     active
-                      ? 'bg-[var(--color-primary)]/20 text-[var(--color-on-primary-container)]'
+                      ? 'bg-black/15 text-[var(--color-on-primary)]'
                       : 'bg-[var(--color-muted)] text-[var(--color-muted-foreground)]',
                   )}
                 >

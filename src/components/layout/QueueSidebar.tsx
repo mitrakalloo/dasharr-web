@@ -32,27 +32,27 @@ export function QueueSidebar() {
   }
 
   return (
-    <aside className="hidden h-full w-[var(--queue-rail)] shrink-0 flex-col border-l border-[var(--color-hairline)] bg-[var(--color-card)]/70 backdrop-blur-2xl xl:flex">
-      <div className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-[var(--color-hairline)] px-4">
+    <aside className="hidden h-full w-[var(--queue-rail)] shrink-0 flex-col border-l border-[var(--color-border)] bg-[var(--color-card)] xl:flex">
+      <div className="flex h-15 shrink-0 items-center justify-between gap-3 border-b border-[var(--color-hairline)] px-4">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <span
               className={`size-2 rounded-full ${
                 activeCount > 0
                   ? 'bg-[var(--color-success)] beacon-pulse'
-                  : 'bg-[var(--color-muted-foreground)]/50'
+                  : 'bg-[var(--color-muted-foreground)]/45'
               }`}
-              aria-hidden
+              aria-hidden="true"
             />
-            <h2 className="font-display text-sm font-semibold tracking-tight">Live queue</h2>
+            <h2 className="font-display text-sm font-bold tracking-tight">Live queue</h2>
             {items.length > 0 ? (
-              <span className="tabular rounded-full border border-[var(--color-border)] bg-[var(--color-surface-subtle)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--color-muted-foreground)]">
+              <span className="tabular rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-muted)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--color-muted-foreground)]">
                 {items.length}
               </span>
             ) : null}
           </div>
           <p className="tabular mt-0.5 inline-flex items-center gap-1 text-xs text-[var(--color-muted-foreground)]">
-            <ArrowDown className="size-3 text-[var(--color-success)]" aria-hidden />
+            <ArrowDown className="size-3 text-[var(--color-success)]" aria-hidden="true" />
             <SpeedValue value={speed} />
           </p>
         </div>
@@ -63,13 +63,13 @@ export function QueueSidebar() {
         >
           <span>See all</span>
           <ChevronRight
-            className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
-            aria-hidden
+            className="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
+            aria-hidden="true"
           />
         </Link>
       </div>
 
-      <div className="custom-scrollbar min-h-0 flex-1 space-y-2.5 overflow-y-auto overscroll-contain p-3">
+      <div className="custom-scrollbar min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain p-3">
         {preview.length > 0 ? (
           preview.map((item) => (
             <QueueItemCard
@@ -89,7 +89,7 @@ export function QueueSidebar() {
         ) : (
           <EmptyState
             compact
-            icon={<Download className="size-5" aria-hidden />}
+            icon={<Download className="size-5" aria-hidden="true" />}
             title="Queue is clear"
             description="Active transfers and Plex streams appear here."
           />

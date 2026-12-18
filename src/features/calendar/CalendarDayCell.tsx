@@ -19,19 +19,22 @@ export function CalendarDayCell({ day, selected, onSelect }: CalendarDayCellProp
       aria-label={`${day.dateKey}${hasEvents ? `, ${day.events.length} releases` : ''}`}
       aria-pressed={selected}
       className={cn(
-        'flex min-h-12 cursor-pointer flex-col items-center justify-center gap-1 rounded-[var(--radius-md)] transition-colors hover:bg-[var(--color-hover)] active:scale-95',
-        selected && 'bg-[var(--color-primary-muted)]/60',
+        'flex min-h-12 cursor-pointer flex-col items-center justify-center gap-1 rounded-[var(--radius-md)] border border-transparent transition-colors hover:bg-[var(--color-hover)]',
+        selected && 'border-[var(--color-primary)]/45 bg-[var(--color-primary-muted)]',
       )}
     >
       <span
         className={cn(
-          'tabular flex size-8 items-center justify-center rounded-full text-sm font-medium transition-colors',
-          selected &&
-            'bg-[var(--color-primary)] font-semibold text-[var(--color-on-primary)] shadow-[var(--elevation-glow)]',
+          'tabular flex size-8 items-center justify-center rounded-[var(--radius-md)] text-sm font-medium transition-colors',
+          selected && 'bg-[var(--color-primary)] font-bold text-[var(--color-on-primary)]',
           !selected &&
             day.isToday &&
-            'border border-[var(--color-primary)]/45 bg-[var(--color-primary-muted)] font-semibold text-[var(--color-primary)]',
-          !selected && !day.isToday && day.inMonth && hasEvents && 'font-semibold text-[var(--color-foreground)]',
+            'border border-[var(--color-primary)]/50 bg-[var(--color-primary-muted)] font-semibold text-[var(--color-primary)]',
+          !selected &&
+            !day.isToday &&
+            day.inMonth &&
+            hasEvents &&
+            'font-semibold text-[var(--color-foreground)]',
           !selected &&
             !day.isToday &&
             day.inMonth &&

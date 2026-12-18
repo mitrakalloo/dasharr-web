@@ -174,7 +174,7 @@ export function CalendarPage() {
                   type="button"
                   onClick={() => setServiceFilter('all')}
                   className={cn(
-                    'inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition-colors',
+                    'inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-[var(--radius-md)] border px-2.5 text-xs font-medium transition-colors',
                     serviceFilter === 'all'
                       ? 'border-[var(--color-primary)]/40 bg-[var(--color-primary-muted)] text-[var(--color-primary)]'
                       : 'border-[var(--color-border)] text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]',
@@ -191,7 +191,7 @@ export function CalendarPage() {
                       type="button"
                       onClick={() => setServiceFilter(active ? 'all' : kind)}
                       className={cn(
-                        'inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium capitalize transition-colors',
+                        'inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-[var(--radius-md)] border px-2.5 text-xs font-medium capitalize transition-colors',
                         active
                           ? 'border-[var(--color-border-strong)] bg-[var(--color-card-elevated)] text-[var(--color-foreground)]'
                           : 'border-[var(--color-border)] text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]',

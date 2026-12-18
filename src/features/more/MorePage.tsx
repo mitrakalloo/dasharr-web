@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom'
 import { ChevronRight } from 'lucide-react'
-import { motion } from 'motion/react'
 
 import { Badge } from '@/components/ui/Badge'
 import { PageHeader } from '@/components/ui/PageHeader'
@@ -12,7 +11,6 @@ import { MoreServicesList } from '@/features/more/MoreServicesList'
 import { useConfiguredStack } from '@/hooks/useConfiguredStack'
 import { useSeerrRequests } from '@/hooks/useSeerrRequests'
 import { useTautulliSessions } from '@/hooks/useTautulliSessions'
-import { staggerContainer, staggerItem } from '@/lib/motion'
 
 export function MorePage() {
   const { isDemo, has, hydrated } = useConfiguredStack()
@@ -32,38 +30,31 @@ export function MorePage() {
   }
 
   return (
-    <motion.div
-      className="page-pad space-y-6"
-      variants={staggerContainer}
-      initial="initial"
-      animate="animate"
-    >
-      <motion.div variants={staggerItem}>
-        <PageHeader
-          eyebrow="Stack"
-          title="Services"
-          description="Connected instances, streams, library tools, and settings"
-        />
-      </motion.div>
+    <div className="page-pad space-y-6">
+      <PageHeader
+        eyebrow="Stack"
+        title="Services"
+        description="Connected instances, streams, library tools, and settings"
+      />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <motion.div variants={staggerItem} className="space-y-5 lg:col-span-6">
+        <div className="space-y-5 lg:col-span-6">
           <ArrOpsCard />
           <MoreServicesList />
-        </motion.div>
+        </div>
 
-        <motion.div variants={staggerItem} className="space-y-3 lg:col-span-6">
+        <div className="space-y-3 lg:col-span-6">
           <SectionHeader title="Tools & destinations" />
-          <div className="panel divide-y divide-[var(--color-hairline)] overflow-hidden rounded-[var(--radius-2xl)]">
+          <div className="panel divide-y divide-[var(--color-hairline)] overflow-hidden rounded-[var(--radius-xl)]">
             {visible.map((link) => {
               const Icon = link.icon
               return (
                 <Link
                   key={link.to}
                   to={link.to}
-                  className="group flex min-h-[var(--tap)] items-center gap-3 px-4 py-3 transition hover:bg-[var(--color-hover)]"
+                  className="group flex min-h-[var(--tap)] items-center gap-3 px-4 py-3 transition-colors hover:bg-[var(--color-hover)]"
                 >
-                  <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl bg-[var(--color-primary-muted)] text-[var(--color-primary)]">
+                  <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-muted)] text-[var(--color-primary)]">
                     <Icon className="size-4" aria-hidden="true" />
                   </span>
                   <span className="min-w-0 flex-1">
@@ -85,15 +76,15 @@ export function MorePage() {
                     </span>
                   </span>
                   <ChevronRight
-                    className="size-4 shrink-0 text-[var(--color-muted-foreground)] transition-transform group-hover:translate-x-0.5 group-hover:text-[var(--color-foreground)]"
+                    className="size-4 shrink-0 text-[var(--color-muted-foreground)] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-[var(--color-foreground)]"
                     aria-hidden="true"
                   />
                 </Link>
               )
             })}
           </div>
-        </motion.div>
+        </div>
       </div>
-    </motion.div>
+    </div>
   )
 }

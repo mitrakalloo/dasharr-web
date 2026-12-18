@@ -7,9 +7,27 @@ import { cn } from '@/lib/cn'
 import { usePrefsStore } from '@/stores/prefsStore'
 
 const THEME_OPTIONS = [
-  { value: 'dark' as const, label: 'Dark', icon: Moon },
-  { value: 'system' as const, label: 'System', icon: Monitor },
-  { value: 'light' as const, label: 'Light', icon: Sun },
+  {
+    value: 'dark' as const,
+    label: 'Screening dark',
+    icon: Moon,
+    swatchBg: '#141518',
+    swatchAccent: '#E5A93B',
+  },
+  {
+    value: 'system' as const,
+    label: 'System',
+    icon: Monitor,
+    swatchBg: 'linear-gradient(135deg, #141518 50%, #ECEEF0 50%)',
+    swatchAccent: '#E5A93B',
+  },
+  {
+    value: 'light' as const,
+    label: 'Studio light',
+    icon: Sun,
+    swatchBg: '#ECEEF0',
+    swatchAccent: '#A66300',
+  },
 ]
 
 export function ExperiencePrefsCard() {
@@ -19,19 +37,18 @@ export function ExperiencePrefsCard() {
   const setDefaultAdd = usePrefsStore((state) => state.setDefaultAdd)
 
   return (
-    <section className="panel space-y-5 rounded-[var(--radius-2xl)] p-5">
+    <section className="panel space-y-5 rounded-[var(--radius-xl)] p-5">
       <div>
-        <h2 className="font-display text-base font-semibold tracking-tight text-[var(--color-foreground)]">
+        <h2 className="font-display text-base font-bold tracking-tight text-[var(--color-foreground)]">
           Experience
         </h2>
         <p className="mt-1 text-xs text-[var(--color-muted-foreground)]">
-          Per-user preferences · automatically synced across your signed-in devices
+          Per-user preferences, automatically synced across your signed-in devices.
         </p>
       </div>
 
-      {/* Visual theme selector */}
       <div className="space-y-2">
-        <span className="block text-xs font-medium text-[var(--color-muted-foreground)]">
+        <span className="block text-xs font-semibold text-[var(--color-muted-foreground)]">
           Appearance
         </span>
         <div className="grid grid-cols-3 gap-2">
@@ -45,23 +62,37 @@ export function ExperiencePrefsCard() {
                 aria-pressed={active}
                 onClick={() => setExperience({ themePreference: option.value })}
                 className={cn(
-                  'flex min-h-[var(--tap)] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-[var(--radius-xl)] border px-3 py-3 text-xs font-medium transition active:scale-[0.98]',
+                  'flex min-h-[var(--tap)] cursor-pointer flex-col items-start gap-2 rounded-[var(--radius-md)] border p-3 text-left text-xs font-semibold transition-colors',
                   active
-                    ? 'border-[var(--color-primary)]/50 bg-[var(--color-primary-muted)] text-[var(--color-primary)] shadow-[var(--elevation-xs)]'
-                    : 'border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-[var(--color-muted-foreground)] hover:bg-[var(--color-hover)] hover:text-[var(--color-foreground)]',
+                    ? 'border-[var(--color-primary)] bg-[var(--color-primary-muted)] text-[var(--color-foreground)]'
+                    : 'border-[var(--color-border)] bg-[var(--color-muted)]/60 text-[var(--color-muted-foreground)] hover:border-[var(--color-border-strong)] hover:text-[var(--color-foreground)]',
                 )}
               >
-                <Icon className="size-4" aria-hidden="true" />
-                <span>{option.label}</span>
+                <div className="flex w-full items-center justify-between gap-2">
+                  <span
+                    className="inline-flex h-4 w-7 items-center justify-end rounded-[3px] border border-[var(--color-border-strong)] px-1"
+                    style={{ background: option.swatchBg }}
+                    aria-hidden="true"
+                  >
+                    <span
+                      className="size-1.5 rounded-full"
+                      style={{ backgroundColor: option.swatchAccent }}
+                    />
+                  </span>
+                  <Icon
+                    className={cn('size-3.5', active && 'text-[var(--color-primary)]')}
+                    aria-hidden="true"
+                  />
+                </div>
+                <span className="truncate">{option.label}</span>
               </button>
             )
           })}
         </div>
       </div>
 
-      {/* Density segmented control */}
       <div className="space-y-2">
-        <span className="block text-xs font-medium text-[var(--color-muted-foreground)]">
+        <span className="block text-xs font-semibold text-[var(--color-muted-foreground)]">
           Interface density
         </span>
         <SegmentedControl
@@ -105,7 +136,7 @@ export function ExperiencePrefsCard() {
         />
       </div>
 
-      <div className="divide-y divide-[var(--color-hairline)] rounded-[var(--radius-xl)] border border-[var(--color-hairline)] bg-[var(--color-surface-subtle)] p-1">
+      <div className="divide-y divide-[var(--color-hairline)] rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-muted)]/50 p-1">
         <Switch
           checked={experience.showAdvancedActions}
           onCheckedChange={(checked) => setExperience({ showAdvancedActions: checked })}

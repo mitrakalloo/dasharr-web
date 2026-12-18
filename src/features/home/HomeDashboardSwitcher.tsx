@@ -30,9 +30,9 @@ export function HomeDashboardSwitcher({
       />
       <Link
         to="/edit-home"
-        className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border border-[var(--color-border)] bg-[var(--color-card)] px-3 text-xs font-semibold text-[var(--color-muted-foreground)] transition-colors hover:border-[var(--color-border-strong)] hover:bg-[var(--color-card-elevated)] hover:text-[var(--color-foreground)] active:scale-95"
+        className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-card)] px-3 text-xs font-semibold text-[var(--color-muted-foreground)] transition-colors hover:border-[var(--color-border-strong)] hover:bg-[var(--color-card-elevated)] hover:text-[var(--color-foreground)]"
       >
-        <SlidersHorizontal className="size-3.5" aria-hidden />
+        <SlidersHorizontal className="size-3.5" aria-hidden="true" />
         <span>Customize</span>
       </Link>
     </div>

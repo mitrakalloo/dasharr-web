@@ -8,7 +8,7 @@ interface SparklineProps {
   className?: string
 }
 
-export function Sparkline({ values, color = '#38BDF8', className }: SparklineProps) {
+export function Sparkline({ values, color = '#E5A93B', className }: SparklineProps) {
   const uid = useId()
   const gradId = `spark-fill-${uid}`
 
@@ -35,11 +35,11 @@ export function Sparkline({ values, color = '#38BDF8', className }: SparklinePro
     <svg
       viewBox="0 0 64 20"
       className={cn('h-5 w-16 overflow-visible', className)}
-      aria-hidden
+      aria-hidden="true"
     >
       <defs>
         <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={color} stopOpacity="0.28" />
+          <stop offset="0%" stopColor={color} stopOpacity="0.22" />
           <stop offset="100%" stopColor={color} stopOpacity="0" />
         </linearGradient>
       </defs>
@@ -49,15 +49,13 @@ export function Sparkline({ values, color = '#38BDF8', className }: SparklinePro
           d={linePath}
           fill="none"
           stroke={color}
-          strokeWidth="1.75"
+          strokeWidth="1.6"
           strokeLinecap="round"
           strokeLinejoin="round"
-          opacity={0.95}
+          opacity={0.92}
         />
       ) : null}
-      {lastPoint ? (
-        <circle cx={lastPoint.x} cy={lastPoint.y} r="2.2" fill={color} />
-      ) : null}
+      {lastPoint ? <circle cx={lastPoint.x} cy={lastPoint.y} r="2" fill={color} /> : null}
     </svg>
   )
 }

@@ -16,7 +16,7 @@ export function CalendarMonthGrid({ days, selectedKey, onSelect }: CalendarMonth
         {WEEKDAYS.map((day) => (
           <div
             key={day}
-            className="py-1 text-center text-[11px] font-medium uppercase tracking-wide text-[var(--color-muted-foreground)]"
+            className="py-1 text-center text-xs font-medium text-[var(--color-muted-foreground)]"
           >
             {day}
           </div>

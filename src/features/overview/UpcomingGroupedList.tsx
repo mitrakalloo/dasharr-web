@@ -26,14 +26,14 @@ export function UpcomingGroupedList({ releases, onToggle }: UpcomingGroupedListP
       {groups.map((group) => (
         <section key={group.id} className="space-y-2">
           <div className="flex items-center justify-between px-0.5">
-            <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-muted-foreground)]">
+            <h3 className="text-xs font-semibold text-[var(--color-muted-foreground)]">
               {group.label}
             </h3>
-            <span className="tabular text-[11px] font-medium text-[var(--color-muted-foreground)]">
+            <span className="tabular text-xs font-medium text-[var(--color-muted-foreground)]">
               {group.items.length}
             </span>
           </div>
-          <div className="panel overflow-hidden rounded-[var(--radius-2xl)]">
+          <div className="panel overflow-hidden rounded-[var(--radius-xl)]">
             {group.items.map((release, index) => (
               <UpcomingReleaseRow
                 key={release.id}

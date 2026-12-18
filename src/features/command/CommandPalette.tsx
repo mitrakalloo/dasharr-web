@@ -130,7 +130,7 @@ export function CommandPalette({
       {
         id: 'toggle-theme',
         group: 'Actions',
-        label: isLight ? 'Switch to Obsidian Dark theme' : 'Switch to Ceramic Light theme',
+        label: isLight ? 'Switch to Screening Dark theme' : 'Switch to Studio Light theme',
         icon: isLight ? Moon : Sun,
         run: () => setExperience({ themePreference: isLight ? 'dark' : 'light' }),
       },
@@ -348,7 +348,7 @@ export function CommandPalette({
             className="relative z-10 w-full max-w-lg"
           >
             <Command
-              className="panel-elevated overflow-hidden rounded-[var(--radius-2xl)] shadow-[var(--panel-highlight),var(--elevation-float)]"
+              className="panel-elevated overflow-hidden rounded-[var(--radius-2xl)] border-[var(--color-border-strong)] shadow-[var(--elevation-float)]"
               label="Command menu"
             >
               <div className="flex items-center gap-3 border-b border-[var(--color-hairline)] px-4">
@@ -376,7 +376,7 @@ export function CommandPalette({
                     <Command.Group
                       key={group}
                       heading={group}
-                      className="px-1 py-1.5 [&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:pb-1.5 [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[0.14em] [&_[cmdk-group-heading]]:text-[var(--color-muted-foreground)]"
+                      className="px-1 py-1.5 [&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:pb-1.5 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-[var(--color-muted-foreground)]"
                     >
                       {groupItems.map((item) => {
                         const Icon = item.icon

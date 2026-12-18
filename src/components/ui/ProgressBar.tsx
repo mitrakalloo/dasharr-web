@@ -4,7 +4,7 @@ interface ProgressBarProps {
   value: number
   color?: string
   className?: string
-  /** Breathing glow + diagonal shimmer for active downloads */
+  /** Subtle horizontal sweep for active downloads */
   live?: boolean
   animated?: boolean
 }
@@ -21,7 +21,7 @@ export function ProgressBar({
   return (
     <div
       className={cn(
-        'h-1.5 w-full overflow-hidden rounded-full bg-[var(--color-track)]',
+        'h-1 w-full overflow-hidden rounded-[2px] bg-[var(--color-track)]',
         className,
       )}
       role="progressbar"
@@ -31,10 +31,10 @@ export function ProgressBar({
     >
       <div
         className={cn(
-          'h-full rounded-full',
+          'h-full rounded-[2px]',
           live && 'progress-live',
-          animated && 'transition-[width] duration-700 ease-[var(--ease-out-expo)]',
-          !animated && !live && 'transition-[width] duration-300 ease-[var(--ease-out-expo)]',
+          animated && 'transition-[width] duration-600 ease-[var(--ease-out-expo)]',
+          !animated && !live && 'transition-[width] duration-250 ease-[var(--ease-out-expo)]',
         )}
         style={{
           width: `${clamped}%`,

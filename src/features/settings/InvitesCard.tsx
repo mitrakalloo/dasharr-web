@@ -75,7 +75,7 @@ export function InvitesCard() {
       {token ? (
         <div className="space-y-2 rounded-[var(--radius-xl)] border border-[var(--color-primary)]/30 bg-[var(--color-primary-muted)]/40 p-3">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--color-primary)]">
+            <span className="text-xs font-semibold text-[var(--color-primary)]">
               One-time invite token
             </span>
             <Button size="sm" variant="secondary" onClick={() => void copyToken()}>

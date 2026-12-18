@@ -28,11 +28,11 @@ export function SectionHeader({
     <div className={cn('flex items-end justify-between gap-3', className)}>
       <div className="min-w-0">
         <div className="flex items-center gap-2">
-          <h2 className="font-display truncate text-[15px] font-semibold tracking-tight text-[var(--color-foreground)]">
+          <h2 className="font-display truncate text-[16px] font-semibold tracking-tight text-[var(--color-foreground)]">
             {title}
           </h2>
           {typeof count === 'number' ? (
-            <span className="tabular rounded-full border border-[var(--color-border)] bg-[var(--color-surface-subtle)] px-2 py-0.5 text-[11px] font-medium text-[var(--color-muted-foreground)]">
+            <span className="tabular rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface-subtle)] px-1.5 py-0.5 text-[11px] font-medium text-[var(--color-muted-foreground)]">
               {count}
             </span>
           ) : null}
@@ -53,8 +53,8 @@ export function SectionHeader({
         >
           <span>{actionLabel}</span>
           <ChevronRight
-            className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
-            aria-hidden
+            className="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
+            aria-hidden="true"
           />
         </Link>
       ) : actionLabel && onAction ? (
@@ -65,8 +65,8 @@ export function SectionHeader({
         >
           <span>{actionLabel}</span>
           <ChevronRight
-            className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
-            aria-hidden
+            className="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
+            aria-hidden="true"
           />
         </button>
       ) : null}

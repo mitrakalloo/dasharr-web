@@ -66,7 +66,11 @@ export function BottomSheet({
     : asDrawer
       ? { initial: { x: '100%' }, animate: { x: 0 }, exit: { x: '100%' } }
       : asModal
-        ? { initial: { opacity: 0, y: 18, scale: 0.97 }, animate: { opacity: 1, y: 0, scale: 1 }, exit: { opacity: 0, y: 12, scale: 0.97 } }
+        ? {
+            initial: { opacity: 0, y: 12, scale: 0.985 },
+            animate: { opacity: 1, y: 0, scale: 1 },
+            exit: { opacity: 0, y: 8, scale: 0.985 },
+          }
         : { initial: { y: '100%' }, animate: { y: 0 }, exit: { y: '100%' } }
 
   if (typeof document === 'undefined') return null
@@ -83,19 +87,19 @@ export function BottomSheet({
           <motion.button
             type="button"
             aria-label="Dismiss"
-            className="absolute inset-0 cursor-default bg-[var(--color-overlay)] backdrop-blur-[4px]"
+            className="absolute inset-0 cursor-default bg-[var(--color-overlay)] backdrop-blur-[3px]"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.22 }}
+            transition={{ duration: 0.18 }}
             onClick={onClose}
           />
           <motion.div
             role="dialog"
-            aria-modal
+            aria-modal="true"
             aria-label={title}
             className={cn(
-              'relative z-10 flex max-h-[88dvh] w-full flex-col border border-[var(--color-border)] bg-[var(--color-card)] shadow-[var(--panel-highlight),var(--elevation-float)]',
+              'relative z-10 flex max-h-[88dvh] w-full flex-col border border-[var(--color-border-strong)] bg-[var(--color-card)] shadow-[var(--elevation-float)]',
               asDrawer
                 ? 'h-full max-h-none w-full max-w-[400px] rounded-none border-y-0 border-r-0'
                 : cn(
@@ -120,10 +124,10 @@ export function BottomSheet({
               }}
               className="shrink-0 touch-pan-x select-none"
             >
-              <div className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-[var(--color-handle)] md:hidden" />
+              <div className="mx-auto mt-2.5 h-1 w-9 rounded-full bg-[var(--color-handle)] md:hidden" />
               <div className="flex items-center justify-between gap-3 border-b border-[var(--color-hairline)] px-5 py-3.5">
                 <div className="min-w-0">
-                  <h2 className="font-display truncate text-base font-semibold tracking-tight">
+                  <h2 className="font-display truncate text-base font-bold tracking-tight">
                     {title}
                   </h2>
                   {subtitle ? (
@@ -133,7 +137,7 @@ export function BottomSheet({
                   ) : null}
                 </div>
                 <IconButton label="Close" size="sm" onClick={onClose}>
-                  <X className="size-4" />
+                  <X className="size-4" aria-hidden="true" />
                 </IconButton>
               </div>
             </div>

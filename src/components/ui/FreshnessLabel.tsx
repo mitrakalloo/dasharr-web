@@ -31,13 +31,16 @@ export function FreshnessLabel({ updatedAt }: FreshnessLabelProps) {
   return (
     <div className="flex items-center justify-between gap-3">
       <div className="flex items-center gap-2 text-xs text-[var(--color-muted-foreground)]">
-        <span className="size-1.5 rounded-full bg-[var(--color-success)] beacon-pulse" aria-hidden />
+        <span className="size-1.5 rounded-full bg-[var(--color-success)]" aria-hidden="true" />
         <span className="tabular">
-          {updatedAt ? `Updated ${formatAgo(updatedAt)}` : 'Live sync'}
+          {updatedAt ? `Synced ${formatAgo(updatedAt)}` : 'Live sync'}
         </span>
       </div>
       <IconButton label="Refresh data" size="sm" onClick={handleRefresh}>
-        <RefreshCw className={cn('size-3.5 transition-transform', spinning && 'animate-spin')} />
+        <RefreshCw
+          className={cn('size-3.5 transition-transform', spinning && 'animate-spin')}
+          aria-hidden="true"
+        />
       </IconButton>
     </div>
   )

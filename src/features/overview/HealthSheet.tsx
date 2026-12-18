@@ -84,7 +84,7 @@ export function HealthSheet({ open, onClose, pendingRequests = 0 }: HealthSheetP
 
           {arrHealth.warnings.length > 0 ? (
             <div className="space-y-2">
-              <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-warning)]">
+              <p className="flex items-center gap-1.5 text-xs font-semibold text-[var(--color-warning)]">
                 <AlertTriangle className="size-3.5" aria-hidden />
                 Service warnings ({arrHealth.warnings.length})
               </p>
@@ -132,7 +132,7 @@ export function HealthSheet({ open, onClose, pendingRequests = 0 }: HealthSheetP
           ) : null}
 
           <div className="space-y-2">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-muted-foreground)]">
+            <p className="text-xs font-semibold text-[var(--color-muted-foreground)]">
               Connected services
             </p>
             {services.map((service) => {

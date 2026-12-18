@@ -20,15 +20,21 @@ export function AuthShell({ title, description, children, footer }: AuthShellPro
         initial={reduced ? false : scaleIn.initial}
         animate={scaleIn.animate}
       >
-        <div className="mb-10 flex justify-center">
+        <div className="mb-8 flex justify-center">
           <DasharrWordmark />
         </div>
-        <div className="panel-elevated rounded-[var(--radius-2xl)] p-7 sm:p-8">
-          <h1 className="font-display text-[1.75rem] font-semibold tracking-tight">{title}</h1>
-          <p className="mt-2.5 text-sm leading-relaxed text-[var(--color-muted-foreground)]">
+        <div className="panel relative overflow-hidden rounded-[var(--radius-2xl)] border-[var(--color-border-strong)] p-7 shadow-[var(--elevation-lg)] sm:p-8">
+          <span
+            className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-[var(--color-primary)]"
+            aria-hidden="true"
+          />
+          <h1 className="font-display text-[1.75rem] font-bold tracking-tight text-[var(--color-foreground)]">
+            {title}
+          </h1>
+          <p className="mt-2 text-sm leading-relaxed text-[var(--color-muted-foreground)]">
             {description}
           </p>
-          <div className="mt-7">{children}</div>
+          <div className="mt-6">{children}</div>
         </div>
         {footer ? <div className="mt-6 text-center">{footer}</div> : null}
       </motion.div>

@@ -90,7 +90,7 @@ export function QueueItemSheet({ item, onClose, onPause, onRetry, onRemove }: Qu
       {item ? (
         <div className="space-y-4">
           <div className="flex gap-3.5">
-            <PosterThumb src={item.poster} label={item.title} accent={accent ?? '#38BDF8'} className="h-24 w-16" />
+            <PosterThumb src={item.poster} label={item.title} accent={accent ?? '#E5A93B'} className="h-24 w-16" />
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap gap-1.5">
                 <Badge color={accent}>{primaryService}</Badge>

@@ -41,11 +41,16 @@ export function PendingRequestsBanner({
   return (
     <section
       aria-label="Pending Seerr approvals"
-      className="panel overflow-hidden rounded-[var(--radius-2xl)] border-[#A855F7]/25"
+      className="panel relative overflow-hidden rounded-[var(--radius-xl)]"
     >
-      <div className="flex items-center justify-between gap-2 border-b border-[var(--color-hairline)] px-4 py-2.5">
+      <span
+        className="pointer-events-none absolute inset-y-0 left-0 w-[3px]"
+        style={{ backgroundColor: accent }}
+        aria-hidden="true"
+      />
+      <div className="flex items-center justify-between gap-2 border-b border-[var(--color-hairline)] pl-5 pr-4 py-2.5">
         <div className="flex items-center gap-2">
-          <Inbox className="size-4 text-[#A855F7]" aria-hidden />
+          <Inbox className="size-4" style={{ color: accent }} aria-hidden="true" />
           <span className="text-xs font-semibold tracking-tight text-[var(--color-foreground)]">
             Waiting for approval
           </span>
@@ -55,21 +60,21 @@ export function PendingRequestsBanner({
         </div>
         <Link
           to="/requests"
-          className="inline-flex min-h-8 items-center gap-1 text-xs font-medium text-[var(--color-primary)] hover:underline"
+          className="inline-flex min-h-8 items-center gap-1 text-xs font-semibold text-[var(--color-primary)] hover:underline"
         >
           Review all
-          <ChevronRight className="size-3.5" aria-hidden />
+          <ChevronRight className="size-3.5" aria-hidden="true" />
         </Link>
       </div>
 
       <div className="divide-y divide-[var(--color-hairline)]">
         {requests.slice(0, 3).map((request) => (
-          <div key={request.id} className="flex items-center gap-3 px-4 py-2.5">
+          <div key={request.id} className="flex items-center gap-3 pl-5 pr-4 py-2.5">
             <PosterThumb
               src={request.poster}
               label={request.title}
               accent={accent}
-              className="h-11 w-8 shrink-0 rounded-lg"
+              className="h-11 w-8 shrink-0"
             />
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold text-[var(--color-foreground)]">
@@ -82,8 +87,8 @@ export function PendingRequestsBanner({
                 ) : null}
               </p>
               <p className="truncate text-xs text-[var(--color-muted-foreground)]">
-                {request.requestedBy} · {request.type === 'tv' ? 'Series' : 'Movie'}
-                {request.quality ? ` · ${request.quality}` : ''}
+                {request.requestedBy} — {request.type === 'tv' ? 'Series' : 'Movie'}
+                {request.quality ? ` (${request.quality})` : ''}
               </p>
             </div>
 
@@ -97,7 +102,7 @@ export function PendingRequestsBanner({
                     disabled={busyKey !== null}
                     onClick={() => void run(request.id, 'approve')}
                   >
-                    <Check className="size-3.5" aria-hidden />
+                    <Check className="size-3.5" aria-hidden="true" />
                     Approve
                   </Button>
                 ) : null}
@@ -110,7 +115,7 @@ export function PendingRequestsBanner({
                     disabled={busyKey !== null}
                     onClick={() => void run(request.id, 'decline')}
                   >
-                    <X className="size-4 text-[var(--color-destructive)]" aria-hidden />
+                    <X className="size-4 text-[var(--color-destructive)]" aria-hidden="true" />
                   </Button>
                 ) : null}
               </div>

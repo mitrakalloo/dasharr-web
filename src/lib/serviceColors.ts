@@ -1,26 +1,26 @@
 import type { ServiceType } from '@/types/config'
 
-/** Semantic color language across the *arr media orchestration stack. */
+/** Semantic studio color language across the *arr media stack. */
 export const SERVICE_ACCENT: Record<string, string> = {
-  sonarr: '#38BDF8',
-  radarr: '#F59E0B',
-  qbittorrent: '#10B981',
-  seerr: '#A855F7',
-  lidarr: '#A78BFA',
-  prowlarr: '#94A3B8',
-  sabnzbd: '#F59E0B',
-  tautulli: '#2DD4BF',
-  transmission: '#10B981',
-  nzbget: '#10B981',
-  deluge: '#10B981',
-  readarr: '#E879F9',
-  whisparr: '#EF4444',
-  bazarr: '#38BDF8',
-  unraid: '#F97316',
+  sonarr: '#5AAFE6',
+  radarr: '#E5A93B',
+  qbittorrent: '#3EC98F',
+  seerr: '#9C8DFF',
+  lidarr: '#C084FC',
+  prowlarr: '#9E9B94',
+  sabnzbd: '#E89547',
+  tautulli: '#2CC4B5',
+  transmission: '#3EC98F',
+  nzbget: '#3EC98F',
+  deluge: '#3EC98F',
+  readarr: '#E580C5',
+  whisparr: '#F05D5E',
+  bazarr: '#5AAFE6',
+  unraid: '#EA7944',
 }
 
 export function serviceAccent(type: ServiceType | string): string {
-  return SERVICE_ACCENT[type] ?? '#A8B4C6'
+  return SERVICE_ACCENT[type] ?? '#9E9B94'
 }
 
 export function withAlpha(hex: string, alphaHex: string): string {

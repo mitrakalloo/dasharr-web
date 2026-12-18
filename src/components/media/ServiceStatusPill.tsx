@@ -32,35 +32,37 @@ export function ServiceStatusPill({
   const color = accent ?? (serviceType ? serviceAccent(serviceType) : 'var(--color-primary)')
   const interactive = Boolean(onClick)
   const Tag = interactive ? 'button' : 'div'
+  const barColor =
+    status === 'offline'
+      ? 'var(--color-destructive)'
+      : status === 'loading'
+        ? 'var(--color-muted-foreground)'
+        : color
 
   return (
     <Tag
       type={interactive ? 'button' : undefined}
       onClick={onClick}
       className={cn(
-        'panel inline-flex min-h-[var(--tap)] shrink-0 snap-start items-center gap-2.5 rounded-full px-3.5 py-2 text-left transition-[transform,background-color,border-color] duration-[var(--duration-fast)] ease-[var(--ease-out-expo)]',
-        interactive && 'cursor-pointer hover:border-[var(--color-border-strong)] hover:bg-[var(--color-card-elevated)] active:scale-[0.97]',
-        selected && 'border-[var(--color-primary)]/45 bg-[var(--color-primary-muted)]',
-        status === 'offline' && 'border-[var(--color-destructive)]/35',
+        'panel relative inline-flex min-h-[var(--tap)] shrink-0 snap-start items-center gap-2.5 overflow-hidden rounded-[var(--radius-md)] pl-3.5 pr-3 py-1.5 text-left transition-colors duration-[var(--duration-fast)]',
+        interactive &&
+          'cursor-pointer hover:border-[var(--color-border-strong)] hover:bg-[var(--color-card-elevated)]',
+        selected && 'border-[var(--color-primary)]/50 bg-[var(--color-primary-muted)]',
+        status === 'offline' && 'border-[var(--color-destructive)]/40',
         className,
       )}
     >
+      <span
+        className="absolute bottom-0 left-0 top-0 w-[3px]"
+        style={{ backgroundColor: barColor }}
+        aria-hidden="true"
+      />
+
       {icon ? (
-        <span className="shrink-0" style={{ color }} aria-hidden>
+        <span className="shrink-0" style={{ color }} aria-hidden="true">
           {icon}
         </span>
-      ) : (
-        <span
-          className={cn(
-            'size-2 shrink-0 rounded-full',
-            status === 'online' && 'beacon-pulse',
-            status === 'loading' && 'animate-pulse bg-[var(--color-muted-foreground)]/50',
-            status === 'offline' && 'bg-[var(--color-destructive)]',
-          )}
-          style={status === 'online' || status === 'metric' ? { backgroundColor: color } : undefined}
-          aria-hidden
-        />
-      )}
+      ) : null}
 
       <span className="min-w-0">
         <span className="block truncate text-xs font-semibold tracking-tight text-[var(--color-foreground)]">
@@ -69,7 +71,11 @@ export function ServiceStatusPill({
         {metric ? (
           <span
             className="tabular block truncate text-[11px] leading-tight"
-            style={status === 'offline' ? { color: 'var(--color-destructive)' } : { color: 'var(--color-muted-foreground)' }}
+            style={
+              status === 'offline'
+                ? { color: 'var(--color-destructive)' }
+                : { color: 'var(--color-muted-foreground)' }
+            }
           >
             {metric}
           </span>
@@ -77,7 +83,7 @@ export function ServiceStatusPill({
       </span>
 
       {badge || typeof latencyMs === 'number' ? (
-        <span className="tabular rounded-full border border-[var(--color-border)] bg-[var(--color-surface-subtle)] px-2 py-0.5 text-[10px] font-medium text-[var(--color-muted-foreground)]">
+        <span className="tabular rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-muted)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--color-muted-foreground)]">
           {badge ?? `${latencyMs}ms`}
         </span>
       ) : null}

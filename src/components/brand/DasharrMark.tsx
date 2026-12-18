@@ -1,5 +1,3 @@
-import { useId } from 'react'
-
 import { cn } from '@/lib/cn'
 
 interface DasharrMarkProps {
@@ -8,10 +6,6 @@ interface DasharrMarkProps {
 }
 
 export function DasharrMark({ className, title = 'Dasharr' }: DasharrMarkProps) {
-  const uid = useId()
-  const fillId = `dasharr-fill-${uid}`
-  const strokeId = `dasharr-stroke-${uid}`
-
   return (
     <svg
       viewBox="0 0 32 32"
@@ -20,41 +14,32 @@ export function DasharrMark({ className, title = 'Dasharr' }: DasharrMarkProps) 
       aria-label={title}
     >
       <title>{title}</title>
-      <defs>
-        <linearGradient id={fillId} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#182235" />
-          <stop offset="100%" stopColor="#0b101b" />
-        </linearGradient>
-        <linearGradient id={strokeId} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#60a5fa" />
-          <stop offset="100%" stopColor="#3b82f6" />
-        </linearGradient>
-      </defs>
-      <rect width="32" height="32" rx="9.5" fill={`url(#${fillId})`} />
       <rect
-        x="0.5"
-        y="0.5"
-        width="31"
-        height="31"
-        rx="9"
+        width="32"
+        height="32"
+        rx="7"
+        fill="var(--color-card-elevated)"
+      />
+      <rect
+        x="0.75"
+        y="0.75"
+        width="30.5"
+        height="30.5"
+        rx="6.25"
         fill="none"
-        stroke="rgba(148,163,184,0.22)"
+        stroke="var(--color-border-strong)"
+        strokeWidth="1.5"
       />
       <path
-        d="M8.5 22V10L16 6.25 23.5 10v12L16 25.75 8.5 22Z"
+        d="M7.5 11.5V8.5H10.5M21.5 8.5H24.5V11.5M24.5 20.5V23.5H21.5M10.5 23.5H7.5V20.5"
         fill="none"
-        stroke={`url(#${strokeId})`}
-        strokeWidth="1.75"
-        strokeLinejoin="round"
+        stroke="var(--color-foreground)"
+        strokeOpacity="0.4"
+        strokeWidth="1.4"
+        strokeLinecap="square"
       />
-      <path
-        d="M16 8.5v15M9.25 10.75 16 14l6.75-3.25"
-        stroke="rgba(226,232,240,0.45)"
-        strokeWidth="1.25"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle cx="16" cy="16.5" r="2" fill="#60a5fa" />
+      <path d="M12.75 11L21.5 16L12.75 21V11Z" fill="var(--color-primary)" />
+      <rect x="10.25" y="11" width="1.75" height="10" rx="0.5" fill="var(--color-foreground)" />
     </svg>
   )
 }
@@ -72,14 +57,14 @@ export function DasharrWordmark({ compact = false, className }: DasharrWordmarkP
         <p
           className={cn(
             'font-display truncate leading-none tracking-tight text-[var(--color-foreground)]',
-            compact ? 'text-[15px] font-semibold' : 'text-[16px] font-bold',
+            compact ? 'text-[16px] font-bold' : 'text-[17px] font-bold',
           )}
         >
           Dasharr
         </p>
         {!compact ? (
-          <p className="mt-1 truncate text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--color-muted-foreground)]">
-            Signal desk
+          <p className="mt-0.5 truncate text-[11px] font-medium text-[var(--color-muted-foreground)]">
+            Media console
           </p>
         ) : null}
       </div>

@@ -57,7 +57,7 @@ export function ShortcutsModal({ open, onClose }: ShortcutsModalProps) {
             animate={reduced ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }}
             exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: 6 }}
             transition={spring}
-            className="panel-elevated relative z-10 flex max-h-[82dvh] w-full max-w-xl flex-col overflow-hidden rounded-[var(--radius-2xl)] shadow-[var(--panel-highlight),var(--elevation-float)]"
+            className="panel-elevated relative z-10 flex max-h-[82dvh] w-full max-w-xl flex-col overflow-hidden rounded-[var(--radius-2xl)] border-[var(--color-border-strong)] shadow-[var(--elevation-float)]"
           >
             <div className="flex items-center justify-between gap-3 border-b border-[var(--color-hairline)] px-5 py-4">
               <div className="flex items-center gap-2.5">
@@ -85,7 +85,7 @@ export function ShortcutsModal({ open, onClose }: ShortcutsModalProps) {
 
             <div className="custom-scrollbar space-y-5 overflow-y-auto overscroll-contain p-5">
               <section className="space-y-2">
-                <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-muted-foreground)]">
+                <h3 className="text-xs font-semibold text-[var(--color-muted-foreground)]">
                   Global
                 </h3>
                 <div className="divide-y divide-[var(--color-hairline)] rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface-subtle)]">
@@ -111,7 +111,7 @@ export function ShortcutsModal({ open, onClose }: ShortcutsModalProps) {
               </section>
 
               <section className="space-y-2">
-                <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-muted-foreground)]">
+                <h3 className="text-xs font-semibold text-[var(--color-muted-foreground)]">
                   Go to (press G then key)
                 </h3>
                 <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">

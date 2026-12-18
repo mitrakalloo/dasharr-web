@@ -65,7 +65,7 @@ export function ServiceHealthStrip() {
     >
       <ServiceStatusPill
         name="Transfers"
-        accent="#10B981"
+        accent="#3EC98F"
         status="metric"
         metric={transferMetric}
         icon={<ArrowDown className="size-4" />}
@@ -75,7 +75,7 @@ export function ServiceHealthStrip() {
       {!isDemo && has('tautulli') ? (
         <ServiceStatusPill
           name="Streams"
-          accent="#38BDF8"
+          accent="#5AAFE6"
           status="metric"
           metric={activeStreams > 0 ? `${activeStreams} live` : 'Idle'}
           icon={<Tv className="size-4" />}
@@ -86,7 +86,7 @@ export function ServiceHealthStrip() {
       {freeSpaceLabel ? (
         <ServiceStatusPill
           name="Storage"
-          accent="#38BDF8"
+          accent="#E5A93B"
           status="metric"
           metric={freeSpaceLabel}
           icon={<HardDrive className="size-4" />}

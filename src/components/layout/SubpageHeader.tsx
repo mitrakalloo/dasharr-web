@@ -25,7 +25,7 @@ export function SubpageHeader({
   trailing,
 }: SubpageHeaderProps) {
   return (
-    <header className="sticky top-0 z-30 border-b border-[var(--color-hairline)] bg-[var(--color-surface-header)] pl-[max(1rem,env(safe-area-inset-left,0px))] pr-[max(1rem,env(safe-area-inset-right,0px))] pt-[max(6px,env(safe-area-inset-top,0px))] backdrop-blur-2xl sm:pl-[max(1.5rem,env(safe-area-inset-left,0px))] sm:pr-[max(1.5rem,env(safe-area-inset-right,0px))] lg:px-8">
+    <header className="sticky top-0 z-30 border-b border-[var(--color-hairline)] bg-[var(--color-surface-header)] pl-[max(1rem,env(safe-area-inset-left,0px))] pr-[max(1rem,env(safe-area-inset-right,0px))] pt-[max(6px,env(safe-area-inset-top,0px))] backdrop-blur-xl sm:pl-[max(1.5rem,env(safe-area-inset-left,0px))] sm:pr-[max(1.5rem,env(safe-area-inset-right,0px))] lg:px-8">
       <div className="mx-auto flex min-h-14 max-w-[var(--content-max)] items-center gap-2.5 py-2">
         {onBack ? (
           <button
@@ -68,7 +68,7 @@ export function SubpageHeader({
               ))}
             </nav>
           ) : null}
-          <h1 className="font-display truncate text-lg font-semibold tracking-tight sm:text-xl">
+          <h1 className="font-display truncate text-lg font-bold tracking-tight sm:text-xl">
             {title}
           </h1>
           {subtitle ? (

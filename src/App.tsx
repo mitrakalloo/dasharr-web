@@ -7,6 +7,9 @@ import { useQueueNotifications } from '@/hooks/useQueueNotifications'
 import { useStateSync } from '@/hooks/useStateSync'
 import { usePrefsStore } from '@/stores/prefsStore'
 
+const THEME_LIGHT_BG = '#eceef0'
+const THEME_DARK_BG = '#141518'
+
 function PrefsEffects({ onResolvedTheme }: { onResolvedTheme: (theme: 'dark' | 'light') => void }) {
   const experience = usePrefsStore((state) => state.experience)
   const hydrated = usePrefsStore((state) => state.hydrated)
@@ -37,10 +40,10 @@ function PrefsEffects({ onResolvedTheme }: { onResolvedTheme: (theme: 'dark' | '
         'meta[name="theme-color"][media*="dark"]',
       )
       if (experience.themePreference === 'system') {
-        if (lightMeta) lightMeta.content = '#f4f6fa'
-        if (darkMeta) darkMeta.content = '#0b0e14'
+        if (lightMeta) lightMeta.content = THEME_LIGHT_BG
+        if (darkMeta) darkMeta.content = THEME_DARK_BG
       } else {
-        const color = light ? '#f4f6fa' : '#0b0e14'
+        const color = light ? THEME_LIGHT_BG : THEME_DARK_BG
         if (lightMeta) lightMeta.content = color
         if (darkMeta) darkMeta.content = color
       }
@@ -69,14 +72,14 @@ export function App() {
         richColors
         position="bottom-right"
         mobileOffset={{
-          bottom: 'calc(5.5rem + env(safe-area-inset-bottom, 0px))',
+          bottom: 'calc(5rem + env(safe-area-inset-bottom, 0px))',
           top: 'calc(1rem + env(safe-area-inset-top, 0px))',
           left: 'max(1rem, env(safe-area-inset-left, 0px))',
           right: 'max(1rem, env(safe-area-inset-right, 0px))',
         }}
         toastOptions={{
           className:
-            '!rounded-[var(--radius-lg)] !border !border-[var(--color-border)] !bg-[var(--color-card)] !text-[var(--color-foreground)] !shadow-[var(--elevation-float)] !backdrop-blur-xl',
+            '!rounded-[var(--radius-md)] !border !border-[var(--color-border)] !bg-[var(--color-card-elevated)] !text-[var(--color-foreground)] !shadow-[var(--elevation-float)]',
         }}
       />
     </>

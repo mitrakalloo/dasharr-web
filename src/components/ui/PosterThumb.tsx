@@ -10,7 +10,7 @@ interface PosterThumbProps {
   className?: string
 }
 
-export function PosterThumb({ src, label, accent = '#5b9dff', className }: PosterThumbProps) {
+export function PosterThumb({ src, label, accent = '#E5A93B', className }: PosterThumbProps) {
   const [failed, setFailed] = useState(!src)
 
   useEffect(() => {
@@ -23,14 +23,14 @@ export function PosterThumb({ src, label, accent = '#5b9dff', className }: Poste
     return (
       <div
         className={cn(
-          'flex shrink-0 items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border)] font-display text-sm font-semibold',
+          'flex shrink-0 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border)] font-display text-sm font-bold',
           className,
         )}
         style={{
           color: accent,
-          background: `linear-gradient(145deg, ${withAlpha(accent, '26')}, ${withAlpha(accent, '0c')})`,
+          background: `linear-gradient(155deg, ${withAlpha(accent, '22')}, ${withAlpha(accent, '08')})`,
         }}
-        aria-hidden
+        aria-hidden="true"
       >
         {initial}
       </div>
@@ -42,7 +42,7 @@ export function PosterThumb({ src, label, accent = '#5b9dff', className }: Poste
       src={src}
       alt=""
       className={cn(
-        'shrink-0 rounded-[var(--radius-md)] border border-[var(--color-hairline)] bg-[var(--color-muted)] object-cover',
+        'shrink-0 rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-muted)] object-cover',
         className,
       )}
       loading="lazy"

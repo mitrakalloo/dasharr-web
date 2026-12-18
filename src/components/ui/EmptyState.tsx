@@ -28,29 +28,29 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        'flex flex-col items-center justify-center rounded-[var(--radius-2xl)] border border-dashed border-[var(--color-border)] bg-[var(--color-card)]/60 text-center',
-        compact ? 'px-4 py-7' : 'px-6 py-11',
+        'flex flex-col items-center justify-center rounded-[var(--radius-xl)] border border-dashed border-[var(--color-border-strong)] bg-[var(--color-muted)]/60 text-center',
+        compact ? 'px-4 py-6' : 'px-6 py-10',
         className,
       )}
     >
-      <div className="mb-3.5 flex size-12 items-center justify-center rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-muted)] text-[var(--color-muted-foreground)] shadow-[var(--panel-highlight)]">
-        {icon ?? <Inbox className="size-5" aria-hidden />}
+      <div className="mb-3 flex size-10 items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-muted-foreground)]">
+        {icon ?? <Inbox className="size-4.5" aria-hidden="true" />}
       </div>
       <p className="font-display text-base font-semibold tracking-tight text-[var(--color-foreground)]">
         {title}
       </p>
-      <p className="mt-1.5 max-w-sm text-sm leading-relaxed text-[var(--color-muted-foreground)]">
+      <p className="mt-1 max-w-sm text-sm leading-relaxed text-[var(--color-muted-foreground)]">
         {description}
       </p>
       {actionLabel && actionTo ? (
-        <Link to={actionTo} className="mt-5 inline-flex">
+        <Link to={actionTo} className="mt-4 inline-flex">
           <Button variant="secondary" size="sm">
             {actionLabel}
           </Button>
         </Link>
       ) : null}
       {actionLabel && onAction && !actionTo ? (
-        <div className="mt-5 flex justify-center">
+        <div className="mt-4 flex justify-center">
           <Button variant="secondary" size="sm" onClick={onAction}>
             {actionLabel}
           </Button>

@@ -1,5 +1,4 @@
 import { useNavigate } from 'react-router-dom'
-import { motion } from 'motion/react'
 
 import { PageSkeleton } from '@/components/ui/PageSkeleton'
 import { HomeDashboardSwitcher } from '@/features/home/HomeDashboardSwitcher'
@@ -13,7 +12,6 @@ import { QueueItemSheet } from '@/features/queue/QueueItemSheet'
 import { SeerrRequestSheet } from '@/features/seerr/SeerrRequestSheet'
 import { useConfiguredStack } from '@/hooks/useConfiguredStack'
 import { titlePath } from '@/data/demoTitles'
-import { staggerContainer, staggerItem } from '@/lib/motion'
 
 export function OverviewPage() {
   const navigate = useNavigate()
@@ -43,32 +41,21 @@ export function OverviewPage() {
   }
 
   return (
-    <motion.div
-      className="page-pad space-y-6"
-      variants={staggerContainer}
-      initial="initial"
-      animate="animate"
-    >
-      <motion.div variants={staggerItem}>
-        <ServiceHealthStrip />
-      </motion.div>
+    <div className="page-pad space-y-6">
+      <ServiceHealthStrip />
 
       {attention.items.length > 0 ? (
-        <motion.div variants={staggerItem}>
-          <AttentionHero items={attention.items} busyId={attention.busyId} />
-        </motion.div>
+        <AttentionHero items={attention.items} busyId={attention.busyId} />
       ) : null}
 
-      <motion.div variants={staggerItem}>
-        <HomeDashboardSwitcher
-          dashboards={home.dashboards}
-          activeId={home.active.id}
-          onSelect={home.setActiveDashboard}
-        />
-      </motion.div>
+      <HomeDashboardSwitcher
+        dashboards={home.dashboards}
+        activeId={home.active.id}
+        onSelect={home.setActiveDashboard}
+      />
 
       {home.enabledWidgets.map((widget) => (
-        <motion.div key={`${home.active!.id}-${widget.id}`} variants={staggerItem}>
+        <div key={`${home.active!.id}-${widget.id}`}>
           <HomeWidgetRenderer
             widgetId={widget.id}
             dashboard={home.active!}
@@ -79,7 +66,7 @@ export function OverviewPage() {
             onOpenQueueItem={home.openItem}
             onOpenSeerr={home.setSeerrRequest}
           />
-        </motion.div>
+        </div>
       ))}
 
       <QueueItemSheet
@@ -104,6 +91,6 @@ export function OverviewPage() {
         onApprove={home.seerr.approve}
         onDecline={home.seerr.decline}
       />
-    </motion.div>
+    </div>
   )
 }

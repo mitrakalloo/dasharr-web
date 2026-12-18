@@ -108,7 +108,7 @@ export function AccountCard() {
         onSubmit={(event) => void changePassword(event)}
         className="space-y-3.5 border-t border-[var(--color-hairline)] pt-4"
       >
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--color-muted-foreground)]">
+        <div className="flex items-center gap-2 text-xs font-semibold text-[var(--color-muted-foreground)]">
           <KeyRound className="size-3.5" aria-hidden="true" />
           <span>Update password</span>
         </div>
@@ -140,7 +140,7 @@ export function AccountCard() {
 
       {sessions.length > 0 ? (
         <div className="space-y-2.5 border-t border-[var(--color-hairline)] pt-4">
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--color-muted-foreground)]">
+          <div className="flex items-center gap-2 text-xs font-semibold text-[var(--color-muted-foreground)]">
             <ShieldCheck className="size-3.5" aria-hidden="true" />
             <span>Active sessions ({sessions.length})</span>
           </div>

@@ -28,7 +28,7 @@ export function Select({
   return (
     <label className={cn('flex flex-col gap-1.5 text-sm', wrapperClassName)}>
       {label ? (
-        <span className="text-xs font-semibold tracking-tight text-[var(--color-muted-foreground)]">
+        <span className="text-xs font-semibold text-[var(--color-muted-foreground)]">
           {label}
         </span>
       ) : null}
@@ -36,7 +36,7 @@ export function Select({
         <select
           id={selectId}
           className={cn(
-            'min-h-[var(--tap)] w-full cursor-pointer appearance-none rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-muted)] py-2 pl-3.5 pr-10 text-base text-[var(--color-foreground)] outline-none transition-[border-color,box-shadow,background-color] duration-[var(--duration-base)] ease-[var(--ease-out-expo)]',
+            'min-h-[var(--tap)] w-full cursor-pointer appearance-none rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-muted)] py-2 pl-3.5 pr-10 text-base text-[var(--color-foreground)] outline-none transition-[border-color,box-shadow,background-color] duration-[var(--duration-fast)] ease-[var(--ease-out-expo)]',
             'hover:border-[var(--color-border-strong)] focus:border-[var(--color-ring)] focus:bg-[var(--color-card)] focus:ring-2 focus:ring-[var(--color-primary-muted)]',
             className,
           )}
@@ -50,7 +50,7 @@ export function Select({
         </select>
         <ChevronDown
           className="pointer-events-none absolute right-3 size-4 text-[var(--color-muted-foreground)]"
-          aria-hidden
+          aria-hidden="true"
         />
       </span>
       {hint ? <span className="text-xs text-[var(--color-muted-foreground)]">{hint}</span> : null}

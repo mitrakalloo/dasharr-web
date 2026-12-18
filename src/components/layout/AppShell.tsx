@@ -28,19 +28,24 @@ export function AppShell() {
   const pull = usePullToRefresh(shell.scrollEl, handlePullRefresh)
 
   return (
-    <div className="flex h-dvh max-h-dvh overflow-hidden bg-transparent text-[var(--color-foreground)]">
+    <div className="flex h-dvh max-h-dvh overflow-hidden bg-[var(--color-background)] text-[var(--color-foreground)]">
+      <a href="#main-content" className="skip-link">
+        Skip to content
+      </a>
+
       {!shell.hideSideNav ? (
         <SideNavRail
           collapsed={shell.railCollapsed}
           onCollapsedChange={shell.setRailCollapsed}
           onShortcutsClick={() => shell.setShortcutsOpen(true)}
+          onCommand={() => shell.setCommandOpen(true)}
           queueBadge={shell.activeQueue}
           requestsBadge={shell.pendingRequests}
         />
       ) : null}
 
       <div
-        className="app-shell flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-transparent"
+        className="app-shell flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden"
         data-sheet-open={sheetOpen ? 'true' : 'false'}
       >
         <div className="flex min-h-0 flex-1 overflow-hidden">
@@ -61,9 +66,11 @@ export function AppShell() {
             ) : null}
 
             <main
+              id="main-content"
+              tabIndex={-1}
               ref={shell.setScrollEl}
               className={cn(
-                'scroll-pane custom-scrollbar min-h-0 flex-1 overflow-x-hidden overflow-y-auto',
+                'scroll-pane custom-scrollbar min-h-0 flex-1 overflow-x-hidden overflow-y-auto outline-none',
                 shell.hideBottomNav
                   ? 'pb-[max(1.5rem,env(safe-area-inset-bottom,0px))]'
                   : 'pb-4',

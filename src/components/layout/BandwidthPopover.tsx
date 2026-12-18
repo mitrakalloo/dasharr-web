@@ -143,9 +143,9 @@ export function BandwidthPopover({ downloadSpeed }: BandwidthPopoverProps) {
         aria-haspopup="dialog"
         title="Transfer speed & bandwidth controls"
         className={cn(
-          'inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs font-medium tabular transition-[transform,border-color,background-color] duration-[var(--duration-fast)] active:scale-95',
+          'inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-[var(--radius-md)] border px-2.5 text-xs font-medium tabular transition-colors',
           downloadSpeed > 0
-            ? 'border-[var(--color-success)]/30 bg-[var(--color-success-muted)] text-[var(--color-success)] hover:border-[var(--color-success)]/55'
+            ? 'border-[var(--color-success)]/35 bg-[var(--color-success-muted)] text-[var(--color-success)] hover:border-[var(--color-success)]/60'
             : altSpeedOn
               ? 'border-[var(--color-warning)]/35 bg-[var(--color-warning-muted)] text-[var(--color-warning)] hover:border-[var(--color-warning)]/60'
               : 'border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-muted-foreground)] hover:border-[var(--color-border-strong)] hover:text-[var(--color-foreground)]',
@@ -177,7 +177,7 @@ export function BandwidthPopover({ downloadSpeed }: BandwidthPopoverProps) {
           >
             <div className="flex items-center justify-between gap-2 pb-2.5">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--color-muted-foreground)]">
+                <p className="text-xs font-medium text-[var(--color-muted-foreground)]">
                   Transfer controls
                 </p>
                 <p className="mt-0.5 text-sm font-semibold tabular text-[var(--color-foreground)]">
